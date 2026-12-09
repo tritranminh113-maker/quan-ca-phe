@@ -138,45 +138,35 @@
     </header>
 
     <!-- Nội dung chính -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4">
 
         <!-- TAB 1: BÁN HÀNG & LỊCH SỬ -->
-        <div id="view-sales" class="space-y-6">
-
-            <!-- Bảng chỉ số tổng hợp kỳ -->
-            <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
-                    <span class="text-xs font-medium text-slate-500">Tổng sản lượng bán ra</span>
-                    <div class="mt-2 flex items-baseline justify-between">
-                        <span id="stat-total-cups" class="text-xl sm:text-2xl font-semibold text-slate-900 tabular-nums tracking-tight">0 ly</span>
-                        <span id="stat-days-count" class="text-[11px] text-slate-400">0 ngày phát sinh</span>
-                    </div>
-                </div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
-                    <span class="text-xs font-medium text-slate-500">Đơn giá trung bình / ly</span>
-                    <div class="mt-2 flex items-baseline justify-between">
-                        <span id="stat-avg-price" class="text-xl sm:text-2xl font-semibold text-slate-900 tabular-nums tracking-tight">0 ₫</span>
-                        <span class="text-[11px] text-slate-400">Bình quân kỳ</span>
-                    </div>
-                </div>
-                <div class="bg-slate-900 p-4 rounded-2xl text-white flex flex-col justify-between">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-medium text-slate-400">Tổng doanh thu kỳ</span>
-                        <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300">Sổ S1-HKD</span>
-                    </div>
-                    <div class="mt-2">
-                        <span id="stat-total-revenue" class="text-xl sm:text-2xl font-semibold text-white tabular-nums tracking-tight">0 ₫</span>
-                        <div class="flex items-center gap-3 mt-1.5 pt-1.5 border-t border-slate-800 text-[11px] text-slate-400">
-                            <span>TM: <strong id="stat-cash-total" class="text-slate-200 font-medium tabular-nums">0 ₫</strong></span>
-                            <span class="text-slate-600">•</span>
-                            <span>CK: <strong id="stat-transfer-total" class="text-teal-300 font-medium tabular-nums">0 ₫</strong></span>
-                        </div>
-                    </div>
-                </div>
-            </section>
+        <div id="view-sales" class="space-y-4">
 
             <!-- Lưới chính: Cột trái Ghi nhận doanh thu (5/12) + Cột phải Lịch sử bán hàng (7/12) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- CỘT TRÁI: FORM GHI NHẬN ĐƠN BÁN HÀNG -->
+                <section class="lg:col-span-5 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                        <h2 id="form-title" class="text-sm font-semibold text-slate-900">Ghi Nhận Doanh Thu</h2>
+                        <div class="flex items-center gap-1.5">
+                            <!-- 2 ô tròn nhỏ gọn hiển thị Tổng SL & Tổng Doanh Thu kỳ ngay góc -->
+                            <div id="stat-days-count" title="Tổng sản lượng trong tháng" class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200/90 flex flex-col items-center justify-center leading-none shrink-0">
+                                <span id="stat-total-cups" class="text-[11px] font-bold text-slate-900 tabular-nums">0</span>
+                                <span class="text-[9px] text-slate-500 mt-0.5">ly</span>
+                            </div>
+                            <div id="stat-revenue-pill" title="Tổng doanh thu trong tháng" class="w-12 h-12 rounded-full bg-slate-900 text-white flex flex-col items-center justify-center leading-none shrink-0 px-1">
+                                <span id="stat-total-revenue" class="text-[10px] font-bold text-teal-300 tabular-nums truncate max-w-full">0đ</span>
+                                <span class="text-[8px] text-slate-400 mt-0.5">doanh thu</span>
+                            </div>
+                            <button id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 ml-1 cursor-pointer">
+                                Hủy
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="sales-form" onsubmit="handleSaveRecord(event)" class="space-y-3.5">
 
                 <!-- CỘT TRÁI: FORM GHI NHẬN ĐƠN BÁN HÀNG -->
                 <section class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
@@ -198,11 +188,17 @@
 
                         <!-- Bộ chọn nhanh thực đơn quán -->
                         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2.5">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-semibold text-slate-700">Chọn nhanh từ thực đơn</span>
-                                <button type="button" onclick="switchTab('menu-mgr')" class="text-[11px] font-medium text-teal-700 hover:underline cursor-pointer">
-                                    Sửa thực đơn
-                                </button>
+                                <div class="flex items-center gap-2">
+                                    <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200/80 cursor-pointer select-none">
+                                        <input type="checkbox" id="quick-multi-add-mode" checked class="rounded border-teal-300 text-teal-700 focus:ring-teal-600">
+                                        <span>Chạm cộng dồn nhiều món</span>
+                                    </label>
+                                    <button type="button" onclick="switchTab('menu-mgr')" class="text-[11px] font-medium text-slate-500 hover:text-teal-700 hover:underline cursor-pointer">
+                                        Sửa menu
+                                    </button>
+                                </div>
                             </div>
                             <div id="menu-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
                             <div id="menu-items-grid" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
@@ -211,7 +207,7 @@
                         <!-- Tên món / Diễn giải -->
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1.5">Tên món / Diễn giải doanh thu</label>
-                            <input type="text" id="input-item-name" required value="Cà phê đá" placeholder="Nhập tên nước hoặc chọn bên trên..." oninput="handleItemNameTyping(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
+                            <input type="text" id="input-item-name" required value="" placeholder="Nhập tên nước hoặc chạm chọn bên trên..." oninput="handleItemNameTyping(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
                             <div id="custom-item-preview" class="hidden mt-2"></div>
                         </div>
 
@@ -223,7 +219,7 @@
                             </div>
                             <div class="col-span-7">
                                 <label class="block text-xs font-medium text-slate-600 mb-1.5">Đơn giá / ly (VNĐ)</label>
-                                <input type="text" id="input-price" inputmode="numeric" required value="12.000" placeholder="15.000" oninput="handlePriceInput(this); calculateChange();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
+                                <input type="text" id="input-price" inputmode="numeric" required value="" placeholder="15.000" oninput="handlePriceInput(this); calculateChange();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                             </div>
                         </div>
 
@@ -347,12 +343,12 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                                    <th class="py-3 px-4">Ngày</th>
-                                    <th class="py-3 px-3">Món & Thanh toán</th>
+                                    <th class="py-3 px-4">Ngày / Tên món</th>
+                                    <th class="py-3 px-3">Thanh toán & Ghi chú</th>
                                     <th class="py-3 px-3 text-right">SL</th>
                                     <th class="py-3 px-3 text-right">Đơn giá</th>
                                     <th class="py-3 px-4 text-right">Thành tiền</th>
-                                    <th class="py-3 px-3 text-center">Sửa</th>
+                                    <th class="py-3 px-3 text-center">Chi tiết</th>
                                 </tr>
                             </thead>
                             <tbody id="records-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -823,13 +819,22 @@
             }).join('');
 
             const currentItems = (CAFE_MENU_DATA[activeMenuCategoryIndex]?.items || []).filter(i => !i.hidden);
-            gridContainer.innerHTML = currentItems.map(item => `
+            gridContainer.innerHTML = currentItems.map(item => {
+                const inCart = orderCart.find(c => c.itemName.toLowerCase() === item.name.toLowerCase() && c.price === item.price);
+                const qtyBadge = inCart
+                    ? `<span class="px-1.5 py-0.5 rounded-md bg-teal-700 text-white text-[10px] font-bold tabular-nums shrink-0">×${inCart.qty}</span>`
+                    : `<span class="text-[11px] font-semibold text-teal-700 tabular-nums shrink-0">${item.price / 1000}k</span>`;
+                const cardBorder = inCart
+                    ? 'border-teal-600 bg-teal-50/70'
+                    : 'border-slate-200/90 bg-white hover:border-teal-600 hover:bg-teal-50/40';
+                return `
                 <button type="button" onclick="selectMenuItem('${escapeHTML(item.name)}', ${item.price})"
-                    class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg bg-white border border-slate-200/90 hover:border-teal-600 hover:bg-teal-50/40 text-left transition-all active:scale-[0.98] cursor-pointer">
+                    class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg border ${cardBorder} text-left transition-all active:scale-[0.98] cursor-pointer">
                     <span class="text-xs font-medium text-slate-800 truncate">${escapeHTML(item.name)}</span>
-                    <span class="text-[11px] font-semibold text-teal-700 tabular-nums shrink-0">${item.price / 1000}k</span>
+                    ${qtyBadge}
                 </button>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function selectMenuCategory(idx) {
@@ -837,7 +842,42 @@
             renderMenuSelector();
         }
 
+        function clearItemInputFields() {
+            const nameEl = document.getElementById('input-item-name');
+            const qtyEl = document.getElementById('input-qty');
+            const priceEl = document.getElementById('input-price');
+            if (nameEl) nameEl.value = '';
+            if (qtyEl) qtyEl.value = '';
+            if (priceEl) priceEl.value = '';
+            calculateTotal();
+            calculateChange();
+            renderCustomItemPreview();
+        }
+
         function selectMenuItem(name, price) {
+            const isMultiMode = document.getElementById('quick-multi-add-mode')?.checked;
+            const isEditing = Boolean(document.getElementById('edit-record-id')?.value);
+
+            if (isMultiMode && !isEditing) {
+                const existingIdx = orderCart.findIndex(i => i.itemName.toLowerCase() === name.toLowerCase() && i.price === price);
+                if (existingIdx !== -1) {
+                    orderCart[existingIdx].qty += 1;
+                    orderCart[existingIdx].total = orderCart[existingIdx].qty * price;
+                } else {
+                    orderCart.push({
+                        id: 'cart_' + Date.now() + Math.random().toString(36).slice(2, 6),
+                        itemName: name,
+                        qty: 1,
+                        price: price,
+                        total: price
+                    });
+                }
+                clearItemInputFields();
+                renderOrderCart();
+                renderMenuSelector();
+                return;
+            }
+
             document.getElementById('input-item-name').value = name;
             document.getElementById('input-price').value = formatNumber(price);
             if (!document.getElementById('input-qty').value) {
@@ -1041,12 +1081,12 @@
         let orderCart = [];
 
         function addToOrderCart() {
-            const itemName = document.getElementById('input-item-name').value.trim() || 'Cà phê & Đồ uống';
-            const qty = parseInt(document.getElementById('input-qty').value, 10) || 0;
+            const itemName = document.getElementById('input-item-name').value.trim();
+            const qty = parseInt(document.getElementById('input-qty').value, 10) || 1;
             const price = parseRawNumber(document.getElementById('input-price').value);
 
-            if (qty <= 0 || price <= 0) {
-                showToast('Vui lòng nhập Số lượng (ly) và Đơn giá trước khi thêm vào đơn!', 'error');
+            if (!itemName || qty <= 0 || price <= 0) {
+                showToast('Vui lòng nhập Tên món và Đơn giá trước khi thêm vào đơn!', 'error');
                 return;
             }
 
@@ -1064,15 +1104,16 @@
                 });
             }
 
-            document.getElementById('input-qty').value = 1;
-            calculateTotal();
+            clearItemInputFields();
             renderOrderCart();
+            renderMenuSelector();
             showToast(`Đã thêm ${qty} ${itemName} vào đơn`);
         }
 
         function removeFromOrderCart(cartId) {
             orderCart = orderCart.filter(i => i.id !== cartId);
             renderOrderCart();
+            renderMenuSelector();
         }
 
         function clearOrderCart() {
@@ -1080,6 +1121,47 @@
             const cartCashEl = document.getElementById('cart-customer-cash');
             if (cartCashEl) cartCashEl.value = '';
             renderOrderCart();
+            renderMenuSelector();
+        }
+
+        function renderOrderCart() {
+            const box = document.getElementById('order-cart-box');
+            const listEl = document.getElementById('order-cart-list');
+            const countEl = document.getElementById('cart-count');
+            const totalEl = document.getElementById('cart-total-amount');
+            if (!box || !listEl || !countEl || !totalEl) return;
+
+            if (orderCart.length === 0) {
+                box.classList.add('hidden');
+                listEl.innerHTML = '';
+                countEl.textContent = '0 món';
+                totalEl.textContent = '0 ₫';
+                return;
+            }
+
+            box.classList.remove('hidden');
+            const totalQty = orderCart.reduce((s, i) => s + Number(i.qty), 0);
+            const totalAmt = orderCart.reduce((s, i) => s + Number(i.total), 0);
+            countEl.textContent = `${totalQty} ly`;
+            totalEl.textContent = formatVND(totalAmt);
+
+            listEl.innerHTML = orderCart.map(item => `
+                <div class="py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <span class="font-medium text-slate-800">${escapeHTML(item.itemName)}</span>
+                        <span class="text-slate-400 ml-1 tabular-nums">(${formatNumber(item.price)}đ)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="adjustCartItemQty('${item.id}', -1)" class="w-6 h-6 rounded-md bg-white border border-teal-200 hover:bg-teal-100 text-teal-800 font-bold flex items-center justify-center cursor-pointer">−</button>
+                        <span class="min-w-[1.5rem] text-center font-bold text-slate-900 tabular-nums">${item.qty}</span>
+                        <button type="button" onclick="adjustCartItemQty('${item.id}', 1)" class="w-6 h-6 rounded-md bg-white border border-teal-200 hover:bg-teal-100 text-teal-800 font-bold flex items-center justify-center cursor-pointer">+</button>
+                        <span class="font-semibold text-slate-900 tabular-nums ml-1 min-w-[4.5rem] text-right">${formatNumber(item.total)} ₫</span>
+                        <button type="button" onclick="removeFromOrderCart('${item.id}')" class="text-slate-400 hover:text-rose-600 font-semibold px-1 cursor-pointer">×</button>
+                    </div>
+                </div>
+            `).join('');
+
+            calculateCartChange();
         }
 
         function handleCartCashInput(input) {
@@ -1089,123 +1171,103 @@
         }
 
         function calculateCartChange() {
-            const total = orderCart.reduce((sum, i) => sum + i.total, 0);
+            const totalAmt = orderCart.reduce((s, i) => s + Number(i.total), 0);
             const cash = parseRawNumber(document.getElementById('cart-customer-cash')?.value || '0');
             const changeEl = document.getElementById('cart-preview-change');
             if (!changeEl) return;
             if (cash <= 0) {
                 changeEl.textContent = '0 ₫';
                 changeEl.className = 'text-xs font-semibold text-teal-700 tabular-nums';
-            } else if (cash < total) {
-                changeEl.textContent = 'Thiếu ' + formatVND(total - cash);
+            } else if (cash < totalAmt) {
+                changeEl.textContent = 'Thiếu ' + formatVND(totalAmt - cash);
                 changeEl.className = 'text-xs font-semibold text-rose-600 tabular-nums';
             } else {
-                changeEl.textContent = formatVND(cash - total);
+                changeEl.textContent = formatVND(cash - totalAmt);
                 changeEl.className = 'text-xs font-semibold text-teal-700 tabular-nums';
             }
-        }
-
-        function renderOrderCart() {
-            const box = document.getElementById('order-cart-box');
-            const listEl = document.getElementById('order-cart-list');
-            const countEl = document.getElementById('cart-count');
-            const totalEl = document.getElementById('cart-total-amount');
-            if (!box || !listEl) return;
-
-            if (orderCart.length === 0) {
-                box.classList.add('hidden');
-                return;
-            }
-
-            box.classList.remove('hidden');
-            const totalCups = orderCart.reduce((sum, i) => sum + i.qty, 0);
-            const totalAmt = orderCart.reduce((sum, i) => sum + i.total, 0);
-            countEl.textContent = `${orderCart.length} món / ${totalCups} ly`;
-            totalEl.textContent = formatVND(totalAmt);
-
-            listEl.innerHTML = orderCart.map(item => `
-                <div class="py-2 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <span class="font-medium text-slate-800">${escapeHTML(item.itemName)}</span>
-                        <span class="text-slate-400 ml-1 tabular-nums">× ${item.qty} (${formatNumber(item.price)}đ)</span>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span class="font-semibold text-slate-900 tabular-nums">${formatNumber(item.total)} ₫</span>
-                        <button type="button" onclick="removeFromOrderCart('${item.id}')" class="text-slate-400 hover:text-rose-600 font-semibold px-1 cursor-pointer">×</button>
-                    </div>
-                </div>
-            `).join('');
-
-            calculateCartChange();
         }
 
         function checkoutOrderCart() {
             if (orderCart.length === 0) return;
             const date = document.getElementById('input-date').value;
-            const paymentMethod = getSelectedPaymentMethod();
-            const note = document.getElementById('input-note').value.trim();
-
             if (!date) {
-                showToast('Vui lòng chọn ngày bán hàng!', 'error');
+                showToast('Vui lòng chọn ngày ghi sổ!', 'error');
                 return;
             }
-
+            const paymentMethod = getSelectedPaymentMethod();
+            const note = document.getElementById('input-note').value.trim();
             const nowIso = new Date().toISOString();
-            const newRecordsBatch = [];
-            orderCart.forEach((item, idx) => {
-                const rec = {
-                    id: 'cf_' + (Date.now() + idx),
-                    date,
-                    itemName: item.itemName,
-                    qty: item.qty,
-                    price: item.price,
-                    total: item.total,
-                    paymentMethod,
-                    note,
-                    createdAt: nowIso
-                };
-                salesRecords.push(rec);
-                newRecordsBatch.push(rec);
-            });
 
+            const createdRecords = orderCart.map((item, idx) => ({
+                id: `cf_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+                date,
+                itemName: item.itemName,
+                qty: Number(item.qty),
+                price: Number(item.price),
+                total: Number(item.total),
+                paymentMethod,
+                note,
+                createdAt: nowIso
+            }));
+
+            salesRecords.push(...createdRecords);
             localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
-            pushSalesBatchToCloud(newRecordsBatch);
-            document.getElementById('filter-month').value = date.substring(0, 7);
+            pushSalesBatchToCloud(createdRecords);
 
-            const savedCount = orderCart.length;
+            document.getElementById('filter-month').value = date.substring(0, 7);
             clearOrderCart();
             resetForm();
             renderRecords();
-            showToast(`Đã ghi sổ đơn hàng gồm ${savedCount} món!`);
+            renderMenuSelector();
+            showToast(`Đã ghi sổ ${createdRecords.length} món thành công!`);
         }
 
-        // --- QUẢN LÝ MENU ---
-        function renderMenuManager() {
-            const catSelect = document.getElementById('new-menu-category');
-            const listContainer = document.getElementById('menu-manager-list');
-            if (!catSelect || !listContainer) return;
+        function adjustCartItemQty(cartId, delta) {
+            const idx = orderCart.findIndex(i => i.id === cartId);
+            if (idx === -1) return;
+            const nextQty = orderCart[idx].qty + delta;
+            if (nextQty <= 0) {
+                orderCart.splice(idx, 1);
+            } else {
+                orderCart[idx].qty = nextQty;
+                orderCart[idx].total = nextQty * orderCart[idx].price;
+            }
+            renderOrderCart();
+            renderMenuSelector();
+        }
 
-            catSelect.innerHTML = CAFE_MENU_DATA.map((cat, idx) =>
+        // --- QUẢN LÝ THỰC ĐƠN ---
+        function renderMenuManager() {
+            const selectEl = document.getElementById('new-menu-category');
+            const listEl = document.getElementById('menu-manager-list');
+            if (!selectEl || !listEl) return;
+
+            selectEl.innerHTML = CAFE_MENU_DATA.map((cat, idx) =>
                 `<option value="${idx}">${escapeHTML(cat.category)}</option>`
             ).join('');
 
-            listContainer.innerHTML = CAFE_MENU_DATA.map((cat, cIdx) => `
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 space-y-2.5">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            listEl.innerHTML = CAFE_MENU_DATA.map((cat, catIdx) => `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-700">${escapeHTML(cat.category)}</h3>
                         <span class="text-[11px] text-slate-400">${cat.items.length} món</span>
                     </div>
-                    <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto pr-1">
-                        ${cat.items.map((item, iIdx) => `
-                            <div class="py-2 flex items-center justify-between gap-2 ${item.hidden ? 'opacity-45' : ''}">
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-medium text-slate-800 truncate">${escapeHTML(item.name)}</p>
-                                    <p class="text-[11px] text-teal-700 font-semibold tabular-nums">${formatVND(item.price)} ${item.hidden ? '(Đang ẩn)' : ''}</p>
-                                </div>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button type="button" onclick="editMenuItemPrice(${cIdx}, ${iIdx})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer">Đổi giá</button>
-                                    <button type="button" onclick="toggleMenuItemVisibility(${cIdx}, ${iIdx})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-600 cursor-pointer">${item.hidden ? 'Hiện' : 'Ẩn'}</button>
-                                    <button type="button" onclick="deleteMenuItem(${cIdx}, ${iIdx})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-medium text-rose-600 cursor-pointer">Xóa</button>
+                    <div class="divide-y divide-slate-100">
+                        ${cat.items.map((item, itemIdx) => `
+                            <div class="py-2 flex items-center justify-between gap-2 ${item.hidden ? 'opacity-50' : ''}">
+                                <span class="text-xs font-medium text-slate-800 truncate flex-1">${escapeHTML(item.name)}</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <input type="text" inputmode="numeric" value="${formatNumber(item.price)}"
+                                        onchange="updateMenuItemPrice(${catIdx}, ${itemIdx}, this.value)"
+                                        class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-right text-xs font-semibold text-teal-700 tabular-nums focus:outline-none focus:border-teal-600">
+                                    <button type="button" onclick="toggleMenuItemVisibility(${catIdx}, ${itemIdx})"
+                                        class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-medium text-slate-600 hover:bg-slate-50 cursor-pointer">
+                                        ${item.hidden ? 'Hiện' : 'Ẩn'}
+                                    </button>
+                                    <button type="button" onclick="deleteMenuItem(${catIdx}, ${itemIdx})"
+                                        class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer">
+                                        ×
+                                    </button>
                                 </div>
                             </div>
                         `).join('')}
@@ -1216,58 +1278,46 @@
 
         function handleAddMenuItem(e) {
             e.preventDefault();
-            const cIdx = parseInt(document.getElementById('new-menu-category').value, 10) || 0;
+            const catIdx = parseInt(document.getElementById('new-menu-category').value, 10) || 0;
             const name = document.getElementById('new-menu-name').value.trim();
             const price = parseRawNumber(document.getElementById('new-menu-price').value);
-
             if (!name || price <= 0) {
                 showToast('Vui lòng nhập tên món và giá bán hợp lệ!', 'error');
                 return;
             }
-
-            CAFE_MENU_DATA[cIdx].items.push({ name, price, hidden: false });
+            CAFE_MENU_DATA[catIdx].items.push({ name, price });
             saveMenuToStorage();
             document.getElementById('new-menu-name').value = '';
             document.getElementById('new-menu-price').value = '';
             renderMenuManager();
             renderMenuSelector();
-            showToast(`Đã thêm "${name}" (${formatVND(price)}) vào thực đơn!`);
+            showToast(`Đã thêm "${name}" vào thực đơn!`);
         }
 
-        function editMenuItemPrice(cIdx, iIdx) {
-            const item = CAFE_MENU_DATA[cIdx]?.items[iIdx];
-            if (!item) return;
-            const input = prompt(`Nhập giá bán mới (VNĐ) cho món "${item.name}":`, item.price);
-            if (input === null) return;
-            const newPrice = parseRawNumber(input);
-            if (newPrice <= 0) {
-                showToast('Giá bán phải lớn hơn 0!', 'error');
-                return;
-            }
-            item.price = newPrice;
+        function updateMenuItemPrice(catIdx, itemIdx, rawVal) {
+            const newPrice = parseRawNumber(rawVal);
+            if (newPrice <= 0) return;
+            CAFE_MENU_DATA[catIdx].items[itemIdx].price = newPrice;
             saveMenuToStorage();
             renderMenuManager();
             renderMenuSelector();
-            showToast(`Đã cập nhật giá "${item.name}" thành ${formatVND(newPrice)}`);
+            showToast('Đã cập nhật giá bán!');
         }
 
-        function toggleMenuItemVisibility(cIdx, iIdx) {
-            const item = CAFE_MENU_DATA[cIdx]?.items[iIdx];
-            if (!item) return;
+        function toggleMenuItemVisibility(catIdx, itemIdx) {
+            const item = CAFE_MENU_DATA[catIdx].items[itemIdx];
             item.hidden = !item.hidden;
             saveMenuToStorage();
             renderMenuManager();
             renderMenuSelector();
         }
 
-        function deleteMenuItem(cIdx, iIdx) {
-            const item = CAFE_MENU_DATA[cIdx]?.items[iIdx];
-            if (!item) return;
-            CAFE_MENU_DATA[cIdx].items.splice(iIdx, 1);
+        function deleteMenuItem(catIdx, itemIdx) {
+            CAFE_MENU_DATA[catIdx].items.splice(itemIdx, 1);
             saveMenuToStorage();
             renderMenuManager();
             renderMenuSelector();
-            showToast(`Đã xóa "${item.name}" khỏi thực đơn`);
+            showToast('Đã xóa món khỏi thực đơn');
         }
 
         function resetMenuToDefault() {
@@ -1398,7 +1448,9 @@
             document.getElementById('form-title').textContent = 'Ghi Nhận Doanh Thu';
             document.getElementById('btn-submit').innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Lưu vào sổ</span>`;
             document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('input-item-name').value = '';
             document.getElementById('input-qty').value = '';
+            document.getElementById('input-price').value = '';
             document.getElementById('input-note').value = '';
             setSelectedPaymentMethod('Tiền mặt');
             const cashEl = document.getElementById('input-customer-cash');
@@ -1406,6 +1458,7 @@
             const changeEl = document.getElementById('preview-change');
             if (changeEl) changeEl.textContent = '0 ₫';
             document.getElementById('preview-total').textContent = '0 ₫';
+            renderCustomItemPreview();
         }
 
         function editRecord(id) {
@@ -1495,15 +1548,19 @@
             const transferTotal = monthRecords
                 .filter(r => r.paymentMethod === 'Chuyển khoản')
                 .reduce((sum, r) => sum + Number(r.total), 0);
-            const avgPrice = totalCups > 0 ? Math.round(totalRevenue / totalCups) : 0;
             const uniqueDays = new Set(monthRecords.map(r => r.date)).size;
 
-            document.getElementById('stat-total-cups').textContent = `${formatNumber(totalCups)} ly`;
-            document.getElementById('stat-days-count').textContent = `${uniqueDays} ngày phát sinh doanh thu`;
-            document.getElementById('stat-avg-price').textContent = formatVND(avgPrice);
-            document.getElementById('stat-total-revenue').textContent = formatVND(totalRevenue);
-            document.getElementById('stat-cash-total').textContent = formatVND(cashTotal);
-            document.getElementById('stat-transfer-total').textContent = formatVND(transferTotal);
+            const shortRev = totalRevenue >= 1000000
+                ? `${(totalRevenue / 1000000).toFixed(totalRevenue % 1000000 === 0 ? 0 : 1)}tr`
+                : (totalRevenue >= 1000 ? `${Math.round(totalRevenue / 1000)}k` : `${totalRevenue}đ`);
+
+            document.getElementById('stat-total-cups').textContent = formatNumber(totalCups);
+            document.getElementById('stat-days-count').title = `Tổng sản lượng: ${formatNumber(totalCups)} ly (${uniqueDays} ngày phát sinh)`;
+            document.getElementById('stat-total-revenue').textContent = shortRev;
+            const revPill = document.getElementById('stat-revenue-pill');
+            if (revPill) {
+                revPill.title = `Doanh thu kỳ: ${formatVND(totalRevenue)} (Tiền mặt: ${formatVND(cashTotal)} • Chuyển khoản: ${formatVND(transferTotal)})`;
+            }
 
             const tbody = document.getElementById('records-table-body');
             const emptyState = document.getElementById('empty-state');
@@ -1515,38 +1572,170 @@
             }
 
             emptyState.classList.add('hidden');
-            tbody.innerHTML = filtered.map(rec => {
-                const payMethod = rec.paymentMethod || 'Tiền mặt';
-                const payBadge = payMethod === 'Chuyển khoản'
-                    ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-sky-50 text-sky-700 border border-sky-200/80"><span class="w-1 h-1 rounded-full bg-sky-500"></span>Chuyển khoản</span>`
-                    : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80"><span class="w-1 h-1 rounded-full bg-amber-500"></span>Tiền mặt</span>`;
 
-                return `
-                <tr class="hover:bg-slate-50/80 transition-colors">
-                    <td class="py-3.5 px-4 font-medium text-slate-600 tabular-nums whitespace-nowrap">${formatDateVN(rec.date)}</td>
-                    <td class="py-3.5 px-3">
-                        <div class="font-medium text-slate-900">${escapeHTML(rec.itemName)}</div>
-                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                            ${payBadge}
-                            ${rec.note ? `<span class="text-xs text-slate-400">${escapeHTML(rec.note)}</span>` : ''}
+            // Nhóm dữ liệu theo từng ngày, và trong mỗi ngày tự động gộp các món trùng tên + đơn giá
+            const daysMap = new Map();
+            filtered.forEach(rec => {
+                if (!daysMap.has(rec.date)) {
+                    daysMap.set(rec.date, {
+                        date: rec.date,
+                        totalCups: 0,
+                        totalRevenue: 0,
+                        cashTotal: 0,
+                        transferTotal: 0,
+                        itemsMap: new Map()
+                    });
+                }
+                const dayGroup = daysMap.get(rec.date);
+                const qty = Number(rec.qty);
+                const price = Number(rec.price);
+                const total = Number(rec.total);
+                const payMethod = rec.paymentMethod || 'Tiền mặt';
+
+                dayGroup.totalCups += qty;
+                dayGroup.totalRevenue += total;
+                if (payMethod === 'Chuyển khoản') {
+                    dayGroup.transferTotal += total;
+                } else {
+                    dayGroup.cashTotal += total;
+                }
+
+                const itemKey = `${rec.itemName.trim().toLowerCase()}__${price}`;
+                if (!dayGroup.itemsMap.has(itemKey)) {
+                    dayGroup.itemsMap.set(itemKey, {
+                        key: itemKey,
+                        itemName: rec.itemName.trim(),
+                        price,
+                        qty: 0,
+                        total: 0,
+                        cashTotal: 0,
+                        transferTotal: 0,
+                        notes: [],
+                        rawRecords: []
+                    });
+                }
+                const itemGroup = dayGroup.itemsMap.get(itemKey);
+                itemGroup.qty += qty;
+                itemGroup.total += total;
+                if (payMethod === 'Chuyển khoản') {
+                    itemGroup.transferTotal += total;
+                } else {
+                    itemGroup.cashTotal += total;
+                }
+                if (rec.note && !itemGroup.notes.includes(rec.note)) {
+                    itemGroup.notes.push(rec.note);
+                }
+                itemGroup.rawRecords.push(rec);
+            });
+
+            const sortedDays = Array.from(daysMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+            let rowsHtml = '';
+
+            sortedDays.forEach(day => {
+                const dateVN = formatDateVN(day.date);
+                rowsHtml += `
+                <tr class="bg-slate-100/90 border-y border-slate-200/80">
+                    <td colspan="2" class="py-2.5 px-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-slate-900 text-xs">Ngày ${dateVN}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 tabular-nums">${formatNumber(day.totalCups)} ly</span>
+                            ${day.cashTotal > 0 ? `<span class="text-[10px] font-medium text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80 tabular-nums">TM: ${formatNumber(day.cashTotal)}đ</span>` : ''}
+                            ${day.transferTotal > 0 ? `<span class="text-[10px] font-medium text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200/80 tabular-nums">CK: ${formatNumber(day.transferTotal)}đ</span>` : ''}
                         </div>
                     </td>
-                    <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums whitespace-nowrap">${formatNumber(rec.qty)}</td>
-                    <td class="py-3.5 px-3 text-right text-slate-500 tabular-nums whitespace-nowrap">${formatNumber(rec.price)}</td>
-                    <td class="py-3.5 px-4 text-right font-semibold text-teal-700 tabular-nums whitespace-nowrap">${formatNumber(rec.total)} ₫</td>
-                    <td class="py-3.5 px-3 text-center whitespace-nowrap">
-                        <div class="inline-flex items-center gap-1">
-                            <button onclick="editRecord('${rec.id}')" title="Sửa" class="p-1.5 text-slate-400 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-                            </button>
-                            <button onclick="openDeleteModal('${rec.id}')" title="Xóa" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                            </button>
-                        </div>
-                    </td>
+                    <td class="py-2.5 px-3 text-right font-bold text-slate-900 tabular-nums">${formatNumber(day.totalCups)}</td>
+                    <td class="py-2.5 px-3"></td>
+                    <td class="py-2.5 px-4 text-right font-bold text-teal-800 tabular-nums whitespace-nowrap">${formatNumber(day.totalRevenue)} ₫</td>
+                    <td class="py-2.5 px-3"></td>
                 </tr>
                 `;
-            }).join('');
+
+                Array.from(day.itemsMap.values()).forEach((grp, idx) => {
+                    const groupDomId = `grp_${day.date}_${idx}`;
+                    const isMerged = grp.rawRecords.length > 1;
+
+                    let payBadges = '';
+                    if (grp.cashTotal > 0 && grp.transferTotal > 0) {
+                        payBadges = `
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80 tabular-nums">TM: ${formatNumber(grp.cashTotal)}đ</span>
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-sky-50 text-sky-700 border border-sky-200/80 tabular-nums">CK: ${formatNumber(grp.transferTotal)}đ</span>
+                        `;
+                    } else if (grp.transferTotal > 0) {
+                        payBadges = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-sky-50 text-sky-700 border border-sky-200/80"><span class="w-1 h-1 rounded-full bg-sky-500"></span>Chuyển khoản</span>`;
+                    } else {
+                        payBadges = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80"><span class="w-1 h-1 rounded-full bg-amber-500"></span>Tiền mặt</span>`;
+                    }
+
+                    const mergedTag = isMerged
+                        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/80">Gộp ${grp.rawRecords.length} đơn</span>`
+                        : '';
+
+                    const actionButtons = isMerged
+                        ? `<button type="button" onclick="toggleGroupDetail('${groupDomId}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors cursor-pointer">Xem (${grp.rawRecords.length})</button>`
+                        : `<div class="inline-flex items-center gap-1">
+                            <button onclick="editRecord('${grp.rawRecords[0].id}')" title="Sửa" class="p-1.5 text-slate-400 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                            </button>
+                            <button onclick="openDeleteModal('${grp.rawRecords[0].id}')" title="Xóa" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </button>
+                        </div>`;
+
+                    rowsHtml += `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3 px-4 pl-6 font-medium text-slate-900">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span>${escapeHTML(grp.itemName)}</span>
+                                ${mergedTag}
+                            </div>
+                        </td>
+                        <td class="py-3 px-3">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                ${payBadges}
+                                ${grp.notes.length > 0 ? `<span class="text-xs text-slate-400">${escapeHTML(grp.notes.join('; '))}</span>` : ''}
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-right font-semibold text-slate-800 tabular-nums whitespace-nowrap">${formatNumber(grp.qty)}</td>
+                        <td class="py-3 px-3 text-right text-slate-500 tabular-nums whitespace-nowrap">${formatNumber(grp.price)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-teal-700 tabular-nums whitespace-nowrap">${formatNumber(grp.total)} ₫</td>
+                        <td class="py-3 px-3 text-center whitespace-nowrap">${actionButtons}</td>
+                    </tr>
+                    `;
+
+                    if (isMerged) {
+                        rowsHtml += `
+                        <tr id="${groupDomId}" class="hidden bg-slate-50/90">
+                            <td colspan="6" class="py-2.5 px-6">
+                                <div class="pl-3 border-l-2 border-teal-500 space-y-1.5">
+                                    <div class="text-[11px] font-semibold text-slate-500">Chi tiết các lần nhập trong ngày ${dateVN}:</div>
+                                    ${grp.rawRecords.map((sub, subIdx) => `
+                                        <div class="flex items-center justify-between gap-2 py-1 px-2.5 rounded-lg bg-white border border-slate-200/80 text-[11px]">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="font-semibold text-slate-500">#${subIdx + 1}</span>
+                                                <span class="font-semibold text-slate-800 tabular-nums">${formatNumber(sub.qty)} ly × ${formatNumber(sub.price)}đ = ${formatNumber(sub.total)} ₫</span>
+                                                <span class="px-1.5 py-0.2 rounded ${sub.paymentMethod === 'Chuyển khoản' ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-800'}">${sub.paymentMethod || 'Tiền mặt'}</span>
+                                                ${sub.note ? `<span class="text-slate-400">(${escapeHTML(sub.note)})</span>` : ''}
+                                            </div>
+                                            <div class="inline-flex items-center gap-1 shrink-0">
+                                                <button onclick="editRecord('${sub.id}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer">Sửa</button>
+                                                <button onclick="openDeleteModal('${sub.id}')" class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium cursor-pointer">Xóa</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </td>
+                        </tr>
+                        `;
+                    }
+                });
+            });
+
+            tbody.innerHTML = rowsHtml;
+        }
+
+        function toggleGroupDetail(domId) {
+            const row = document.getElementById(domId);
+            if (row) row.classList.toggle('hidden');
         }
 
         function saveTaxProfile(e) {
