@@ -91,7 +91,13 @@
                 </div>
                 <div>
                     <h1 class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight leading-tight">Sổ Bán Hàng Cà Phê</h1>
-                    <p class="text-[11px] text-slate-500">Quản lý quầy & Xuất sổ thuế S1-HKD</p>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <p class="text-[11px] text-slate-500">Quản lý quầy & Xuất sổ thuế S1-HKD</p>
+                        <span id="cloud-status-badge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200/80">
+                            <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span id="cloud-status-text">Đang đồng bộ...</span>
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -110,289 +116,12 @@
 
             <!-- Bộ lọc Tháng/Năm & Nút Xuất Excel Thuế -->
             <div class="order-2 lg:order-3 flex items-center gap-2">
-                <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 transition-colors">
-                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                <button onclick="syncFromCloud(true)" title="Đồng bộ dữ liệu ngay" class="p-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer">
+                    <svg id="sync-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
                     </svg>
-                    <input type="month" id="filter-month" class="bg-transparent text-xs sm:text-sm font-medium text-slate-800 focus:outline-none cursor-pointer">
-                </div>
-
-                <button onclick="exportTaxExcel()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition-all cursor-pointer">
-                    <svg class="w-3.5 h-3.5 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
-                    </svg>
-                    <span>Xuất Excel Thuế</span>
                 </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Nội dung chính -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
-        
-        <!-- TAB 1: GHI SỔ & LỊCH SỬ -->
-        <div id="view-sales" class="space-y-6">
-            
-            <!-- 3 Thẻ Tổng Quan Tháng (KPI Strip tối giản) -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/80">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-medium text-slate-500">Tổng số ly bán</span>
-                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
-                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
-                        </span>
-                    </div>
-                    <p id="stat-total-cups" class="text-2xl font-semibold text-slate-900 tabular-nums tracking-tight mt-2">0 ly</p>
-                    <p id="stat-days-count" class="text-xs text-slate-400 mt-1">0 ngày phát sinh doanh thu</p>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/80">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-medium text-slate-500">Đơn giá bình quân</span>
-                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
-                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        </span>
-                    </div>
-                    <p id="stat-avg-price" class="text-2xl font-semibold text-slate-900 tabular-nums tracking-tight mt-2">0 ₫</p>
-                    <p class="text-xs text-slate-400 mt-1">Trung bình trên mỗi ly bán ra</p>
-                </div>
-
-                <div class="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-medium text-slate-400">Tổng doanh thu tháng</span>
-                        <span class="w-7 h-7 rounded-lg bg-white/10 text-teal-400 flex items-center justify-center">
-                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-                        </span>
-                    </div>
-                    <p id="stat-total-revenue" class="text-2xl font-semibold text-white tabular-nums tracking-tight mt-2">0 ₫</p>
-                    <p class="text-xs text-slate-400 mt-1">Doanh thu tính thuế theo kỳ</p>
-                </div>
-            </div>
-
-            <!-- Khung Nhập Doanh Thu & Bảng Lịch Sử -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
-                <!-- Form Nhập Dữ Liệu (5 cột) -->
-                <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80">
-                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
-                        <h2 id="form-title" class="text-sm font-semibold text-slate-900">Ghi Nhận Doanh Thu</h2>
-                        <button type="button" id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700">Hủy sửa</button>
-                    </div>
-
-                    <form id="sales-form" onsubmit="handleSaveRecord(event)" class="space-y-4">
-                        <input type="hidden" id="edit-record-id" value="">
-
-                        <!-- Ngày bán -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Ngày bán hàng</label>
-                            <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/60 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
-                        </div>
-
-                        <!-- Tên món / Diễn giải -->
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-medium text-slate-600">Tên món / Diễn giải</label>
-                                <span class="text-[11px] text-slate-400">Gõ tên hoặc chạm menu</span>
-                            </div>
-                            <input type="text" id="input-item-name" value="Cà phê đá" required autocomplete="off" oninput="handleItemNameTyping(this.value)" placeholder="Nhập tên đồ uống..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/60 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
-                            
-                            <!-- Gợi ý món đang gõ tay kèm giá -->
-                            <div id="custom-item-preview" class="hidden mt-2"></div>
-
-                            <!-- Bộ chọn nhanh theo nhóm Menu -->
-                            <div class="mt-2.5 bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 space-y-2.5">
-                                <div id="menu-category-tabs" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
-                                <div id="menu-items-grid" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-0.5"></div>
-                            </div>
-                        </div>
-
-                        <!-- Số lượng ly & Đơn giá -->
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1.5">Số lượng (Ly)</label>
-                                <input type="number" id="input-qty" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="1" oninput="calculateTotal()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/60 border border-slate-200 text-base font-semibold text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
-                                <div class="grid grid-cols-4 gap-1 mt-1.5">
-                                    <button type="button" onclick="adjustQty(1)" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">+1</button>
-                                    <button type="button" onclick="adjustQty(2)" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">+2</button>
-                                    <button type="button" onclick="adjustQty(5)" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">+5</button>
-                                    <button type="button" onclick="adjustQty(10)" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">+10</button>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1.5">Đơn giá (VNĐ)</label>
-                                <input type="text" id="input-price" inputmode="numeric" pattern="[0-9.]*" required placeholder="25.000" oninput="handlePriceInput(this); renderCustomItemPreview();" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/60 border border-slate-200 text-base font-semibold text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
-                                <div class="grid grid-cols-4 gap-1 mt-1.5">
-                                    <button type="button" onclick="setQuickPrice(15000); renderCustomItemPreview();" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">15k</button>
-                                    <button type="button" onclick="setQuickPrice(20000); renderCustomItemPreview();" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">20k</button>
-                                    <button type="button" onclick="setQuickPrice(25000); renderCustomItemPreview();" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">25k</button>
-                                    <button type="button" onclick="setQuickPrice(30000); renderCustomItemPreview();" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">30k</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Tổng thành tiền & Tính tiền thối -->
-                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <span class="text-xs font-medium text-slate-700 block">Thành tiền</span>
-                                    <span class="text-[11px] text-slate-400">Số ly × Đơn giá</span>
-                                </div>
-                                <span id="preview-total" class="text-xl font-semibold text-slate-900 tabular-nums">0 ₫</span>
-                            </div>
-                            <div id="cash-change-row" class="pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-medium text-slate-500 shrink-0">Khách đưa:</span>
-                                <input type="text" id="input-customer-cash" inputmode="numeric" pattern="[0-9.]*" placeholder="0" oninput="handleCashInput(this)" class="w-28 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-right text-slate-800 tabular-nums focus:outline-none focus:border-teal-600">
-                                <span class="text-[11px] font-medium text-slate-500 shrink-0">Tiền thối: <strong id="preview-change" class="text-teal-700 tabular-nums">0 ₫</strong></span>
-                            </div>
-                        </div>
-
-                        <!-- Hình thức thanh toán (Icon Vector nét mảnh, không Emoji) -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Hình thức thanh toán</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="payment-method" value="Tiền mặt" class="peer sr-only" checked onchange="togglePaymentMethodUI()">
-                                    <div class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white flex items-center justify-center gap-2 text-xs font-medium text-slate-600 peer-checked:bg-slate-900 peer-checked:border-slate-900 peer-checked:text-white transition-all">
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-                                        <span>Tiền mặt</span>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="payment-method" value="Chuyển khoản" class="peer sr-only" onchange="togglePaymentMethodUI()">
-                                    <div class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white flex items-center justify-center gap-2 text-xs font-medium text-slate-600 peer-checked:bg-slate-900 peer-checked:border-slate-900 peer-checked:text-white transition-all">
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h.01M17 7h.01M7 17h.01M12 12h.01M17 17h.01M12 7v5M7 12h10"/></svg>
-                                        <span>Chuyển khoản</span>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Ghi chú ca bán -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Ghi chú (Tùy chọn)</label>
-                            <input type="text" id="input-note" placeholder="Bàn số, mang đi, ca làm việc..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50/60 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
-                        </div>
-
-                        <!-- Nút hành động chính -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <button type="button" id="btn-add-to-cart" onclick="addToOrderCart()" class="w-full inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-medium text-xs sm:text-sm py-3 rounded-xl transition-all cursor-pointer">
-                                <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                                <span>Thêm vào đơn</span>
-                            </button>
-                            <button type="submit" id="btn-submit" class="w-full inline-flex items-center justify-center gap-1.5 bg-accent hover:bg-accent-hover active:scale-[0.99] text-white font-medium text-xs sm:text-sm py-3 rounded-xl transition-all cursor-pointer">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>Lưu vào sổ</span>
-                            </button>
-                        </div>
-
-                        <!-- Khung Giỏ Hàng Tạm (Order nhiều món) -->
-                        <div id="order-cart-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                                <span class="text-xs font-semibold text-slate-800">Đơn hàng đang gọi (<span id="cart-count">0</span>)</span>
-                                <button type="button" onclick="clearOrderCart()" class="text-[11px] font-medium text-rose-600 hover:underline">Xóa đơn</button>
-                            </div>
-                            <div id="order-cart-list" class="divide-y divide-slate-200/80 max-h-44 overflow-y-auto text-xs"></div>
-                            <div class="pt-2.5 border-t border-slate-200 space-y-2.5">
-                                <div class="flex items-center justify-between text-sm">
-                                    <span class="font-medium text-slate-600">Tổng cả đơn:</span>
-                                    <span id="cart-total-amount" class="font-semibold text-base text-slate-900 tabular-nums">0 ₫</span>
-                                </div>
-                                <div id="cart-cash-row" class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-medium text-slate-500">Khách đưa:</span>
-                                    <input type="text" id="cart-customer-cash" inputmode="numeric" pattern="[0-9.]*" placeholder="0" oninput="handleCartCashInput(this)" class="w-28 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-right text-slate-800 tabular-nums">
-                                    <span class="text-[11px] font-medium text-slate-500">Thối: <strong id="cart-preview-change" class="text-teal-700 tabular-nums">0 ₫</strong></span>
-                                </div>
-                                <button type="button" onclick="checkoutOrderCart()" class="w-full inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm py-2.5 rounded-xl transition-all cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    <span>Hoàn tất đơn & Ghi sổ</span>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Danh sách lịch sử bán hàng (7 cột) -->
-                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                    <div class="p-5 border-b border-slate-100 space-y-3.5">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h2 class="text-sm font-semibold text-slate-900">Lịch Sử Bán Hàng Trong Tháng</h2>
-                                <p class="text-xs text-slate-400 mt-0.5">Chạm biểu tượng bút để chỉnh sửa hoặc thùng rác để xóa</p>
-                            </div>
-                            <div class="relative w-full sm:w-52">
-                                <input type="text" id="search-history" oninput="renderRecords()" placeholder="Tìm ngày, tên món, CK..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
-                                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                            </div>
-                        </div>
-
-                        <!-- Tổng hợp Tiền mặt & Chuyển khoản + Tùy chọn gộp sổ -->
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                    Tiền mặt: <strong id="stat-cash-total" class="text-slate-900 tabular-nums">0 ₫</strong>
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                    Chuyển khoản: <strong id="stat-transfer-total" class="text-slate-900 tabular-nums">0 ₫</strong>
-                                </span>
-                            </div>
-                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-500 hover:text-slate-700">
-                                <input type="checkbox" id="export-group-by-day" checked class="w-3.5 h-3.5 rounded accent-teal-600">
-                                <span>Gộp món giống nhau theo ngày khi xuất thuế</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Bảng dữ liệu tối giản -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50/80 text-slate-400 text-[11px] font-medium uppercase tracking-wider border-b border-slate-200/80">
-                                    <th class="py-3 px-4">Ngày</th>
-                                    <th class="py-3 px-3">Diễn giải</th>
-                                    <th class="py-3 px-3 text-right">SL</th>
-                                    <th class="py-3 px-3 text-right">Đơn giá</th>
-                                    <th class="py-3 px-4 text-right">Thành tiền</th>
-                                    <th class="py-3 px-3 text-center">Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody id="records-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-                        </table>
-                    </div>
-
-                    <!-- Trạng thái trống -->
-                    <div id="empty-state" class="hidden py-14 px-4 text-center">
-                        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-                        </div>
-                        <p class="text-sm font-medium text-slate-700">Chưa có dữ liệu bán hàng trong tháng này</p>
-                        <p class="text-xs text-slate-400 mt-1">Ghi nhận giao dịch ở khung bên cạnh để bắt đầu theo dõi</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 2: QUẢN LÝ MENU -->
-        <div id="view-menu-mgr" class="hidden max-w-4xl mx-auto space-y-6">
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
-                    <div>
-                        <h2 class="text-base font-semibold text-slate-900">Thêm Món Mới Vào Thực Đơn</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Món mới thêm sẽ hiển thị ngay trong bảng chọn nhanh tại quầy</p>
-                    </div>
-                    <button type="button" onclick="resetMenuToDefault()" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-rose-200 transition-colors cursor-pointer">
-                        Khôi phục menu gốc
-                    </button>
-                </div>
-
-                <form onsubmit="handleAddMenuItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                    <div class="sm:col-span-4">
-                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Nhóm đồ uống</label>
-                        <select id="new-menu-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600"></select>
-                    </div>
-                    <div class="sm:col-span-4">
-                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Tên món mới</label>
+                <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 transition-colors">
                         <input type="text" id="new-menu-name" required placeholder="Ví dụ: Cà phê cốt dừa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                     </div>
                     <div class="sm:col-span-2">
@@ -461,161 +190,419 @@
 
             <!-- Khung Sao Lưu & Khôi Phục Dữ Liệu -->
             <div class="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-4">
-                <div class="border-b border-slate-100 pb-3.5">
-                    <h2 class="text-base font-semibold text-slate-900">Sao Lưu & Khôi Phục Dữ Liệu</h2>
-                    <p class="text-xs text-slate-500 mt-1">Tải tệp dự phòng gửi lưu qua Zalo hoặc Google Drive để bảo vệ sổ sách khi đổi thiết bị.</p>
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-900">Đồng Bộ Đám Mây & Sao Lưu</h2>
+                        <p class="text-xs text-slate-500 mt-1">Tự động đồng bộ nhiều thiết bị qua Supabase Cloud hoặc tải tệp dự phòng (.json).</p>
+                    </div>
+                    <button type="button" onclick="syncFromCloud(true)" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-medium transition-colors cursor-pointer">
+                        Đồng bộ ngay
+                    </button>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" onclick="exportBackupJSON()" class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm py-2.5 px-4 rounded-xl transition-all cursor-pointer">
-                        <svg class="w-4 h-4 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                        <span>Tải tệp sao lưu (.json)</span>
-                    </button>
-                    <label class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-medium text-xs sm:text-sm py-2.5 px-4 rounded-xl text-center transition-all cursor-pointer">
-                        <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-                        <span>Khôi phục từ tệp (.json)</span>
-                        <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
-                    </label>
-                </div>
-            </div>
-        </div>
+        // --- KẾT NỐI ĐÁM MÂY SUPABASE (ĐỒNG BỘ ĐA THIẾT BỊ) ---
+        const SUPABASE_URL = 'https://nrirfmrsccfsshzcucsj.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_IL8T7r_bW8Wa-7Z6kI4xwg_TP6BH9i3';
 
-    </main>
-
-    <!-- Hộp thoại xác nhận xóa -->
-    <div id="delete-modal" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 border border-slate-200">
-            <h3 class="text-base font-semibold text-slate-900">Xác nhận xóa dòng doanh thu?</h3>
-            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Dữ liệu này sẽ bị xóa khỏi sổ và không thể hoàn tác.</p>
-            <div class="flex justify-end gap-2.5 mt-5">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">Hủy bỏ</button>
-                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">Xóa ngay</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // --- DANH SÁCH MENU CHÍNH THỨC CỦA QUÁN (TRÍCH XUẤT TỪ ẢNH MENU) ---
-        const DEFAULT_CAFE_MENU_DATA = [
-            {
-                category: 'Cà phê truyền thống',
-                items: [
-                    { name: 'Cà phê đá', price: 12000 },
-                    { name: 'Cà phê sữa', price: 15000 },
-                    { name: 'Bạc xỉu', price: 15000 }
-                ]
-            },
-            {
-                category: 'Cà phê & Latte',
-                items: [
-                    { name: 'CF muối', price: 18000 },
-                    { name: 'CF bơ đậu phộng', price: 20000 },
-                    { name: 'Bạc xỉu CRM muối', price: 20000 },
-                    { name: 'Matcha latte', price: 20000 },
-                    { name: 'Cacao latte', price: 20000 },
-                    { name: 'Khoai môn latte', price: 20000 },
-                    { name: 'Matcha latte kem muối', price: 25000 },
-                    { name: 'Cacao latte kem muối', price: 25000 },
-                    { name: 'Khoai môn latte kem muối', price: 25000 },
-                    { name: 'Matcha latte oreo', price: 25000 },
-                    { name: 'Matcha latte caramel muối', price: 25000 },
-                    { name: 'Cacao sữa bánh milo', price: 25000 },
-                    { name: 'Matcha cold whish', price: 25000 },
-                    { name: 'Khoai môn cheese', price: 30000 }
-                ]
-            },
-            {
-                category: 'Trà & Đồ uống khác',
-                items: [
-                    { name: 'Trà Đào', price: 20000 },
-                    { name: 'Trà Sen Vàng', price: 35000 },
-                    { name: 'Trà Việt Quất', price: 20000 },
-                    { name: 'Trà Vải', price: 20000 },
-                    { name: 'Trà cam', price: 20000 },
-                    { name: 'Trà lựu', price: 20000 },
-                    { name: 'Trà tắc cam xí muội', price: 20000 },
-                    { name: 'Trà tắc', price: 12000 },
-                    { name: 'Đá me', price: 20000 },
-                    { name: 'Sâm dứa', price: 20000 }
-                ]
-            },
-            {
-                category: 'Trà sữa',
-                items: [
-                    { name: 'Trà sữa truyền thống (M)', price: 20000 },
-                    { name: 'Trà sữa truyền thống (L)', price: 25000 },
-                    { name: 'Trà sữa olong (M)', price: 20000 },
-                    { name: 'Trà sữa olong (L)', price: 25000 },
-                    { name: 'Trà sữa thái xanh (M)', price: 20000 },
-                    { name: 'Trà sữa thái xanh (L)', price: 25000 },
-                    { name: 'Trà sữa khoai môn (M)', price: 20000 },
-                    { name: 'Trà sữa khoai môn (L)', price: 25000 },
-                    { name: 'Trà sữa truyền thống kem trứng (M)', price: 25000 },
-                    { name: 'Trà sữa truyền thống kem trứng (L)', price: 30000 },
-                    { name: 'Trà sữa olong kem trứng (M)', price: 25000 },
-                    { name: 'Trà sữa olong kem trứng (L)', price: 30000 },
-                    { name: 'Trà sữa thái xanh kem trứng (M)', price: 25000 },
-                    { name: 'Trà sữa thái xanh kem trứng (L)', price: 30000 },
-                    { name: 'Trà sữa khoai môn kem trứng (M)', price: 25000 },
-                    { name: 'Trà sữa khoai môn kem trứng (L)', price: 30000 }
-                ]
-            },
-            {
-                category: 'Đá xay',
-                items: [
-                    { name: 'Đá xay Trà xanh', price: 25000 },
-                    { name: 'Đá xay Cookie', price: 25000 },
-                    { name: 'Đá xay Cacao', price: 25000 },
-                    { name: 'Đá xay Cà phê', price: 25000 }
-                ]
-            },
-            {
-                category: 'Nước ép',
-                items: [
-                    { name: 'Nước ép Ổi', price: 15000 },
-                    { name: 'Nước ép Chanh dây', price: 20000 },
-                    { name: 'Nước ép Thơm', price: 20000 },
-                    { name: 'Nước ép Cà rốt', price: 18000 },
-                    { name: 'Nước ép Dưa hấu', price: 15000 },
-                    { name: 'Nước ép Cam', price: 15000 },
-                    { name: 'Nước ép Cam carrot', price: 20000 },
-                    { name: 'Nước ép Thơm carrot', price: 25000 }
-                ]
-            },
-            {
-                category: 'Sữa chua',
-                items: [
-                    { name: 'Sữa chua Việt quất (M)', price: 25000 },
-                    { name: 'Sữa chua Việt quất (L)', price: 30000 },
-                    { name: 'Sữa chua Ổi (M)', price: 25000 },
-                    { name: 'Sữa chua Ổi (L)', price: 30000 },
-                    { name: 'Sữa chua Xoài (M)', price: 25000 },
-                    { name: 'Sữa chua Xoài (L)', price: 30000 },
-                    { name: 'Sữa chua Dâu (M)', price: 25000 },
-                    { name: 'Sữa chua Dâu (L)', price: 30000 },
-                    { name: 'Sữa chua Dưa lưới (M)', price: 25000 },
-                    { name: 'Sữa chua Dưa lưới (L)', price: 30000 },
-                    { name: 'Sữa chua Nho (M)', price: 25000 },
-                    { name: 'Sữa chua Nho (L)', price: 30000 },
-                    { name: 'Sữa chua Chanh dây (M)', price: 25000 },
-                    { name: 'Sữa chua Chanh dây (L)', price: 30000 }
-                ]
-            },
-            {
-                category: 'Tráng miệng',
-                items: [
-                    { name: 'Rau câu', price: 65000 },
-                    { name: 'Sữa chua túi', price: 35000 },
-                    { name: 'Kem chuối miếng', price: 85000 },
-                    { name: 'Kem chuối mix', price: 60000 }
-                ]
+        function getSupabaseHeaders(extra = {}) {
+            const headers = {
+                'apikey': SUPABASE_KEY,
+                'Content-Type': 'application/json',
+                ...extra
+            };
+            if (SUPABASE_KEY.startsWith('eyJ')) {
+                headers['Authorization'] = `Bearer ${SUPABASE_KEY}`;
             }
+            return headers;
+        }
+
+        function setCloudStatus(state, text) {
+            const badge = document.getElementById('cloud-sync-badge');
+            const dot = document.getElementById('cloud-sync-dot');
+            const label = document.getElementById('cloud-sync-text');
+            if (!badge || !dot || !label) return;
+
+            label.textContent = text;
+            badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium border';
+            if (state === 'online') {
+                badge.classList.add('bg-teal-50', 'text-teal-800', 'border-teal-200');
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-teal-500';
+            } else if (state === 'syncing') {
+                badge.classList.add('bg-sky-50', 'text-sky-700', 'border-sky-200');
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse';
+            } else {
+                badge.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+            }
+        }
+
+        async function syncFromCloud(showNotification = false) {
+            setCloudStatus('syncing', 'Đang đồng bộ...');
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 5000);
+                const [salesRes, settingsRes] = await Promise.all([
+                    fetch(`${SUPABASE_URL}/rest/v1/cafe_sales?select=*&order=date.desc,created_at.asc`, {
+                        headers: getSupabaseHeaders(),
+                        signal: controller.signal
+                    }),
+                    fetch(`${SUPABASE_URL}/rest/v1/cafe_settings?select=*`, {
+                        headers: getSupabaseHeaders(),
+                        signal: controller.signal
+                    })
+                ]);
+                clearTimeout(timer);
+
+                if (!salesRes.ok) {
+                    const errText = await salesRes.text();
+                    throw new Error(errText || `HTTP ${salesRes.status}`);
+                }
+
+                const cloudRows = await salesRes.json();
+                if (Array.isArray(cloudRows)) {
+                    // Đẩy các dòng chỉ có trên máy (nếu có) lên Cloud trước khi gộp
+                    const cloudIds = new Set(cloudRows.map(r => String(r.id)));
+                    const localOnly = salesRecords.filter(r => !cloudIds.has(String(r.id)));
+                    if (localOnly.length > 0) {
+                        await pushRecordsToCloud(localOnly);
+                        const reFetch = await fetch(`${SUPABASE_URL}/rest/v1/cafe_sales?select=*&order=date.desc,created_at.asc`, {
+                            headers: getSupabaseHeaders()
+                        });
+                        if (reFetch.ok) {
+                            const updatedRows = await reFetch.json();
+                            salesRecords = updatedRows.map(mapCloudRowToRecord);
+                        }
+                    } else {
+                        salesRecords = cloudRows.map(mapCloudRowToRecord);
+                    }
+                    localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
+                }
+
+                if (settingsRes.ok) {
+                    const settingsRows = await settingsRes.json();
+                    if (Array.isArray(settingsRows)) {
+                        const menuRow = settingsRows.find(s => s.key === 'cafe_menu');
+                        const taxRow = settingsRows.find(s => s.key === 'cafe_tax_profile');
+                        if (menuRow && menuRow.value) {
+                            try {
+                                const parsedMenu = JSON.parse(menuRow.value);
+                                if (Array.isArray(parsedMenu) && parsedMenu.length > 0) {
+                                    CAFE_MENU_DATA = parsedMenu;
+                                    localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(CAFE_MENU_DATA));
+                                    renderMenuSelector();
+                                }
+                            } catch (e) {}
+                        }
+                        if (taxRow && taxRow.value) {
+                            try {
+                                const parsedTax = JSON.parse(taxRow.value);
+                                if (parsedTax && typeof parsedTax === 'object') {
+                                    taxProfile = parsedTax;
+                                    localStorage.setItem(STORAGE_KEY_TAX_PROFILE, JSON.stringify(taxProfile));
+                                    initDefaults();
+                                }
+                            } catch (e) {}
+                        }
+                    }
+                }
+
+                renderRecords();
+                setCloudStatus('online', 'Đã đồng bộ Cloud');
+                if (showNotification) showToast('Đã đồng bộ dữ liệu mới nhất từ Cloud!');
+            } catch (err) {
+                setCloudStatus('offline', 'Lưu cục bộ');
+                if (showNotification) {
+                    showToast('Chưa đồng bộ được Cloud (Kiểm tra bảng cafe_sales hoặc mạng)', 'error');
+                }
+            }
+        }
+
+        function mapCloudRowToRecord(row) {
+            return {
+                id: String(row.id),
+                date: row.date,
+                itemName: row.item_name || 'Cà phê & Đồ uống',
+                qty: Number(row.qty) || 1,
+                price: Number(row.price) || 0,
+                total: Number(row.total) || 0,
+                paymentMethod: row.payment_method || 'Tiền mặt',
+                note: row.note || '',
+                createdAt: row.created_at || new Date().toISOString()
+            };
+        }
+
+        async function pushRecordsToCloud(recordsArray) {
+            if (!recordsArray || recordsArray.length === 0) return;
+            setCloudStatus('syncing', 'Đang lưu Cloud...');
+            try {
+                const payload = recordsArray.map(r => ({
+                    id: String(r.id),
+                    date: r.date,
+                    item_name: r.itemName,
+                    qty: Number(r.qty),
+                    price: Number(r.price),
+                    total: Number(r.total),
+                    payment_method: r.paymentMethod || 'Tiền mặt',
+                    note: r.note || '',
+                    created_at: r.createdAt || new Date().toISOString()
+                }));
+
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/cafe_sales`, {
+                    method: 'POST',
+                    headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Insert failed');
+                setCloudStatus('online', 'Đã đồng bộ Cloud');
+            } catch (e) {
+                setCloudStatus('offline', 'Lưu cục bộ');
+            }
+        }
+
+        async function updateRecordOnCloud(rec) {
+            setCloudStatus('syncing', 'Đang cập nhật...');
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/cafe_sales?id=eq.${encodeURIComponent(rec.id)}`, {
+                    method: 'PATCH',
+                    headers: getSupabaseHeaders(),
+                    body: JSON.stringify({
+                        date: rec.date,
+                        item_name: rec.itemName,
+                        qty: Number(rec.qty),
+                        price: Number(rec.price),
+                        total: Number(rec.total),
+                        payment_method: rec.paymentMethod || 'Tiền mặt',
+                        note: rec.note || ''
+                    })
+                });
+                if (!res.ok) throw new Error('Patch failed');
+                setCloudStatus('online', 'Đã đồng bộ Cloud');
+            } catch (e) {
+                setCloudStatus('offline', 'Lưu cục bộ');
+            }
+        }
+
+        async function deleteRecordOnCloud(id) {
+            setCloudStatus('syncing', 'Đang xóa...');
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/cafe_sales?id=eq.${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: getSupabaseHeaders()
+                });
+                if (!res.ok) throw new Error('Delete failed');
+                setCloudStatus('online', 'Đã đồng bộ Cloud');
+            } catch (e) {
+                setCloudStatus('offline', 'Lưu cục bộ');
+            }
+        }
+
+        async function saveSettingToCloud(key, valueObj) {
+            try {
+                await fetch(`${SUPABASE_URL}/rest/v1/cafe_settings`, {
+                    method: 'POST',
+                    headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+                    body: JSON.stringify([{ key, value: JSON.stringify(valueObj) }])
+                });
+            } catch (e) {}
+        }
+
+        function saveMenuToStorage() {
+            localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(CAFE_MENU_DATA));
+            saveSettingToCloud('cafe_menu', CAFE_MENU_DATA);
+        }
         ];
 
         const STORAGE_KEY_MENU = 'cafe_custom_menu_v1';
         let CAFE_MENU_DATA = JSON.parse(localStorage.getItem(STORAGE_KEY_MENU) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CAFE_MENU_DATA));
 
+        // --- CẤU HÌNH ĐỒNG BỘ ĐÁM MÂY SUPABASE (DỰ ÁN QUÁN CÀ PHÊ) ---
+        const SUPABASE_URL = 'https://cbuaanhpkixquhsvditd.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_aVWxlFqtNSF0p4-WbonFjA_535sA9Xb';
+        let isCloudOnline = false;
+
+        function setCloudStatus(state, label) {
+            const badge = document.getElementById('cloud-status-badge');
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
+            if (!badge || !dot || !text) return;
+
+            text.textContent = label;
+            if (state === 'online') {
+                isCloudOnline = true;
+                badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-teal-50 text-teal-700 border border-teal-200/80';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-teal-500';
+            } else if (state === 'syncing') {
+                badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200/80';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+            } else {
+                isCloudOnline = false;
+                badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+            }
+        }
+
+        function getSupabaseHeaders(extra = {}) {
+            const headers = {
+                'apikey': SUPABASE_KEY,
+                'Content-Type': 'application/json',
+                ...extra
+            };
+            if (SUPABASE_KEY.startsWith('eyJ')) {
+                headers['Authorization'] = `Bearer ${SUPABASE_KEY}`;
+            }
+            return headers;
+        }
+
+        async function supabaseFetch(path, options = {}) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 5000);
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+                    ...options,
+                    headers: getSupabaseHeaders(options.headers || {}),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errText}`);
+                }
+                const text = await res.text();
+                return text ? JSON.parse(text) : null;
+            } catch (err) {
+                clearTimeout(timer);
+                throw err;
+            }
+        }
+
+        async function syncFromCloud(manual = false) {
+            const syncIcon = document.getElementById('sync-icon');
+            if (syncIcon) syncIcon.classList.add('animate-spin');
+            setCloudStatus('syncing', 'Đang đồng bộ...');
+            try {
+                const [remoteSales, remoteSettings] = await Promise.all([
+                    supabaseFetch('cafe_sales?select=*&order=date.desc,created_at.desc'),
+                    supabaseFetch('cafe_settings?select=*')
+                ]);
+
+                if (Array.isArray(remoteSales)) {
+                    const mappedSales = remoteSales.map(r => ({
+                        id: String(r.id),
+                        date: r.date,
+                        itemName: r.item_name,
+                        qty: Number(r.qty),
+                        price: Number(r.price),
+                        total: Number(r.total),
+                        paymentMethod: r.payment_method || 'Tiền mặt',
+                        note: r.note || '',
+                        createdAt: r.created_at || new Date().toISOString()
+                    }));
+
+                    // Nếu cloud chưa có dữ liệu nhưng máy hiện tại đang có dữ liệu cục bộ, đẩy lên cloud lần đầu
+                    if (mappedSales.length === 0 && salesRecords.length > 0) {
+                        await pushSalesBatchToCloud(salesRecords);
+                    } else {
+                        salesRecords = mappedSales;
+                        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
+                    }
+                }
+
+                if (Array.isArray(remoteSettings)) {
+                    const menuRow = remoteSettings.find(s => s.key === 'menu');
+                    const taxRow = remoteSettings.find(s => s.key === 'tax_profile');
+                    if (menuRow && menuRow.value) {
+                        try {
+                            CAFE_MENU_DATA = JSON.parse(menuRow.value);
+                            localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(CAFE_MENU_DATA));
+                            renderMenuSelector();
+                            if (!document.getElementById('view-menu-mgr').classList.contains('hidden')) {
+                                renderMenuManager();
+                            }
+                        } catch (e) {}
+                    } else {
+                        await pushSettingToCloud('menu', CAFE_MENU_DATA);
+                    }
+
+                    if (taxRow && taxRow.value) {
+                        try {
+                            taxProfile = JSON.parse(taxRow.value);
+                            localStorage.setItem(STORAGE_KEY_TAX_PROFILE, JSON.stringify(taxProfile));
+                            initDefaults();
+                        } catch (e) {}
+                    } else if (Object.keys(taxProfile).length > 0) {
+                        await pushSettingToCloud('tax_profile', taxProfile);
+                    }
+                }
+
+                renderRecords();
+                setCloudStatus('online', 'Đã đồng bộ Cloud');
+                if (manual) showToast('Đã đồng bộ dữ liệu mới nhất từ đám mây!');
+            } catch (err) {
+                console.warn('Cloud sync warning:', err);
+                setCloudStatus('offline', 'Lưu cục bộ');
+                if (manual) showToast('Chưa kết nối được Cloud (kiểm tra bảng SQL hoặc mạng)', 'error');
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        async function pushSalesBatchToCloud(records) {
+            if (!records || records.length === 0) return;
+            setCloudStatus('syncing', 'Đang lưu Cloud...');
+            try {
+                const payload = records.map(r => ({
+                    id: String(r.id),
+                    date: r.date,
+                    item_name: r.itemName,
+                    qty: Number(r.qty),
+                    price: Number(r.price),
+                    total: Number(r.total),
+                    payment_method: r.paymentMethod || 'Tiền mặt',
+                    note: r.note || '',
+                    created_at: r.createdAt || new Date().toISOString()
+                }));
+                await supabaseFetch('cafe_sales?on_conflict=id', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+                    body: JSON.stringify(payload)
+                });
+                setCloudStatus('online', 'Đã đồng bộ Cloud');
+            } catch (err) {
+                console.warn('Push sales error:', err);
+                setCloudStatus('offline', 'Lưu cục bộ');
+            }
+        }
+
+        async function deleteSaleFromCloud(id) {
+            setCloudStatus('syncing', 'Đang xóa Cloud...');
+            try {
+                await supabaseFetch(`cafe_sales?id=eq.${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: { 'Prefer': 'return=minimal' }
+                });
+                setCloudStatus('online', 'Đã đồng bộ Cloud');
+            } catch (err) {
+                console.warn('Delete sale error:', err);
+                setCloudStatus('offline', 'Lưu cục bộ');
+            }
+        }
+
+        async function pushSettingToCloud(key, valueObj) {
+            try {
+                await supabaseFetch('cafe_settings?on_conflict=key', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+                    body: JSON.stringify([{ key, value: JSON.stringify(valueObj) }])
+                });
+                setCloudStatus('online', 'Đã đồng bộ Cloud');
+            } catch (err) {
+                console.warn('Push setting error:', err);
+            }
+        }
+
         function saveMenuToStorage() {
             localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(CAFE_MENU_DATA));
+            pushSettingToCloud('menu', CAFE_MENU_DATA);
         }
 
         let activeMenuCategoryIndex = 0;
@@ -966,8 +953,9 @@
             }
 
             const nowIso = new Date().toISOString();
+            const newRecordsBatch = [];
             orderCart.forEach((item, idx) => {
-                salesRecords.push({
+                const rec = {
                     id: 'cf_' + (Date.now() + idx),
                     date,
                     itemName: item.itemName,
@@ -977,10 +965,13 @@
                     paymentMethod,
                     note,
                     createdAt: nowIso
-                });
+                };
+                salesRecords.push(rec);
+                newRecordsBatch.push(rec);
             });
 
             localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
+            pushSalesBatchToCloud(newRecordsBatch);
             document.getElementById('filter-month').value = date.substring(0, 7);
 
             const savedCount = orderCart.length;
@@ -1121,10 +1112,12 @@
                     if (Array.isArray(parsed.salesRecords)) {
                         salesRecords = parsed.salesRecords;
                         localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
+                        pushSalesBatchToCloud(salesRecords);
                     }
                     if (parsed.taxProfile && typeof parsed.taxProfile === 'object') {
                         taxProfile = parsed.taxProfile;
                         localStorage.setItem(STORAGE_KEY_TAX_PROFILE, JSON.stringify(taxProfile));
+                        pushSettingToCloud('tax_profile', taxProfile);
                         initDefaults();
                     }
                     if (Array.isArray(parsed.menu)) {
@@ -1166,11 +1159,13 @@
             }
 
             const total = qty * price;
+            let recordToSync = null;
 
             if (editId) {
                 const idx = salesRecords.findIndex(r => r.id === editId);
                 if (idx !== -1) {
                     salesRecords[idx] = { ...salesRecords[idx], date, itemName, qty, price, total, paymentMethod, note };
+                    recordToSync = salesRecords[idx];
                     showToast('Đã cập nhật dữ liệu ngày ' + formatDateVN(date));
                 }
             } else {
@@ -1186,10 +1181,12 @@
                     createdAt: new Date().toISOString()
                 };
                 salesRecords.push(newRecord);
+                recordToSync = newRecord;
                 showToast('Đã lưu doanh thu ngày ' + formatDateVN(date));
             }
 
             localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
+            if (recordToSync) pushSalesBatchToCloud([recordToSync]);
 
             const recordMonth = date.substring(0, 7);
             document.getElementById('filter-month').value = recordMonth;
@@ -1250,8 +1247,10 @@
 
         document.getElementById('confirm-delete-btn').addEventListener('click', () => {
             if (recordIdToDelete) {
-                salesRecords = salesRecords.filter(r => r.id !== recordIdToDelete);
+                const deletedId = recordIdToDelete;
+                salesRecords = salesRecords.filter(r => r.id !== deletedId);
                 localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
+                deleteSaleFromCloud(deletedId);
                 renderRecords();
                 showToast('Đã xóa dòng doanh thu');
             }
@@ -1278,7 +1277,11 @@
                            payText.includes(keyword) ||
                            (r.note && r.note.toLowerCase().includes(keyword));
                 })
-                .sort((a, b) => b.date.localeCompare(a.date));
+                .sort((a, b) => {
+                    const dateCmp = b.date.localeCompare(a.date);
+                    if (dateCmp !== 0) return dateCmp;
+                    return (a.createdAt || '').localeCompare(b.createdAt || '');
+                });
         }
 
         function renderRecords() {
@@ -1358,6 +1361,7 @@
                 owner: document.getElementById('tax-owner').value.trim()
             };
             localStorage.setItem(STORAGE_KEY_TAX_PROFILE, JSON.stringify(taxProfile));
+            pushSettingToCloud('tax_profile', taxProfile);
             showToast('Đã lưu thông tin Hộ Kinh Doanh!');
         }
 
@@ -1577,6 +1581,13 @@
         renderMenuSelector();
         renderCustomItemPreview();
         renderRecords();
+        syncFromCloud(false);
+
+        // Tự động đồng bộ mỗi 30 giây và khi quay lại tab ứng dụng
+        setInterval(() => syncFromCloud(false), 30000);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') syncFromCloud(false);
+        });
 
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(() => {});
