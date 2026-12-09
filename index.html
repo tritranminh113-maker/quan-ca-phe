@@ -101,7 +101,7 @@
                 </div>
             </div>
 
-            <!-- Thanh điều hướng Tab dạng Segmented Control tinh tế -->
+            <!-- Thanh điều hướng Tab -->
             <nav class="order-3 lg:order-2 w-full lg:w-auto flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 overflow-x-auto no-scrollbar">
                 <button id="tab-btn-sales" onclick="switchTab('sales')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 tab-btn-active whitespace-nowrap transition-all cursor-pointer">
                     Bán hàng & Lịch sử
@@ -122,6 +122,275 @@
                     </svg>
                 </button>
                 <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 transition-colors">
+                    <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                    </svg>
+                    <input type="month" id="filter-month" class="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+                </div>
+                <button onclick="exportTaxExcel()" class="inline-flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-xs font-medium px-3.5 py-2 rounded-xl transition-all cursor-pointer">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                    </svg>
+                    <span>Xuất Excel Thuế</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- TAB 1: BÁN HÀNG & LỊCH SỬ -->
+        <div id="view-sales" class="space-y-6">
+
+            <!-- Bảng chỉ số tổng hợp kỳ -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+                    <span class="text-xs font-medium text-slate-500">Tổng sản lượng bán ra</span>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="stat-total-cups" class="text-xl sm:text-2xl font-semibold text-slate-900 tabular-nums tracking-tight">0 ly</span>
+                        <span id="stat-days-count" class="text-[11px] text-slate-400">0 ngày phát sinh</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+                    <span class="text-xs font-medium text-slate-500">Đơn giá trung bình / ly</span>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="stat-avg-price" class="text-xl sm:text-2xl font-semibold text-slate-900 tabular-nums tracking-tight">0 ₫</span>
+                        <span class="text-[11px] text-slate-400">Bình quân kỳ</span>
+                    </div>
+                </div>
+                <div class="bg-slate-900 p-4 rounded-2xl text-white flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-400">Tổng doanh thu kỳ</span>
+                        <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300">Sổ S1-HKD</span>
+                    </div>
+                    <div class="mt-2">
+                        <span id="stat-total-revenue" class="text-xl sm:text-2xl font-semibold text-white tabular-nums tracking-tight">0 ₫</span>
+                        <div class="flex items-center gap-3 mt-1.5 pt-1.5 border-t border-slate-800 text-[11px] text-slate-400">
+                            <span>TM: <strong id="stat-cash-total" class="text-slate-200 font-medium tabular-nums">0 ₫</strong></span>
+                            <span class="text-slate-600">•</span>
+                            <span>CK: <strong id="stat-transfer-total" class="text-teal-300 font-medium tabular-nums">0 ₫</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lưới chính: Cột trái Ghi nhận doanh thu (5/12) + Cột phải Lịch sử bán hàng (7/12) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- CỘT TRÁI: FORM GHI NHẬN ĐƠN BÁN HÀNG -->
+                <section class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 id="form-title" class="text-sm font-semibold text-slate-900">Ghi Nhận Doanh Thu</h2>
+                        <button id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 cursor-pointer">
+                            Hủy sửa
+                        </button>
+                    </div>
+
+                    <form id="sales-form" onsubmit="handleSaveRecord(event)" class="space-y-4">
+                        <input type="hidden" id="edit-record-id" value="">
+
+                        <!-- Ngày bán -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Ngày ghi sổ</label>
+                            <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
+                        </div>
+
+                        <!-- Bộ chọn nhanh thực đơn quán -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-semibold text-slate-700">Chọn nhanh từ thực đơn</span>
+                                <button type="button" onclick="switchTab('menu-mgr')" class="text-[11px] font-medium text-teal-700 hover:underline cursor-pointer">
+                                    Sửa thực đơn
+                                </button>
+                            </div>
+                            <div id="menu-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+                            <div id="menu-items-grid" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
+                        </div>
+
+                        <!-- Tên món / Diễn giải -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Tên món / Diễn giải doanh thu</label>
+                            <input type="text" id="input-item-name" required value="Cà phê đá" placeholder="Nhập tên nước hoặc chọn bên trên..." oninput="handleItemNameTyping(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
+                            <div id="custom-item-preview" class="hidden mt-2"></div>
+                        </div>
+
+                        <!-- Số lượng (Ly) & Đơn giá -->
+                        <div class="grid grid-cols-12 gap-3">
+                            <div class="col-span-5">
+                                <label class="block text-xs font-medium text-slate-600 mb-1.5">Số lượng (Ly)</label>
+                                <input type="number" id="input-qty" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="1" oninput="calculateTotal(); calculateChange();" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
+                            </div>
+                            <div class="col-span-7">
+                                <label class="block text-xs font-medium text-slate-600 mb-1.5">Đơn giá / ly (VNĐ)</label>
+                                <input type="text" id="input-price" inputmode="numeric" required value="12.000" placeholder="15.000" oninput="handlePriceInput(this); calculateChange();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
+                            </div>
+                        </div>
+
+                        <!-- Nút cộng nhanh số lượng ly -->
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] text-slate-400 mr-1">Cộng nhanh:</span>
+                            <button type="button" onclick="adjustQty(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+1</button>
+                            <button type="button" onclick="adjustQty(2)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+2</button>
+                            <button type="button" onclick="adjustQty(5)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+5</button>
+                            <button type="button" onclick="adjustQty(10)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+10</button>
+                        </div>
+
+                        <!-- Hình thức thanh toán -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Hình thức thanh toán</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="payment-method" value="Tiền mặt" checked onchange="togglePaymentMethodUI()" class="peer sr-only">
+                                    <div class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50/60 text-xs font-medium text-slate-600 peer-checked:bg-amber-50/80 peer-checked:border-amber-400 peer-checked:text-amber-900 transition-all">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                                        <span>Tiền mặt</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="payment-method" value="Chuyển khoản" onchange="togglePaymentMethodUI()" class="peer sr-only">
+                                    <div class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50/60 text-xs font-medium text-slate-600 peer-checked:bg-sky-50/80 peer-checked:border-sky-400 peer-checked:text-sky-900 transition-all">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                                        <span>Chuyển khoản</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Khung tính tổng & tiền thối khách -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-500">Thành tiền món này</span>
+                                <span id="preview-total" class="text-lg font-semibold text-teal-700 tabular-nums">0 ₫</span>
+                            </div>
+                            <div id="cash-change-row" class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-3">
+                                <div class="flex-1">
+                                    <input type="text" id="input-customer-cash" inputmode="numeric" placeholder="Khách đưa (VD: 50.000)" oninput="handleCashInput(this)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-900 tabular-nums focus:outline-none focus:border-teal-600">
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="block text-[10px] text-slate-400">Tiền thối</span>
+                                    <span id="preview-change" class="text-xs font-semibold text-teal-700 tabular-nums">0 ₫</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ghi chú thêm -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Ghi chú (không bắt buộc)</label>
+                            <input type="text" id="input-note" placeholder="Ví dụ: Bàn 3, mang về, ít ngọt..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
+                        </div>
+
+                        <!-- Nút hành động: Thêm vào đơn nhiều món HOẶC Lưu trực tiếp -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            <button type="button" onclick="addToOrderCart()" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition-all cursor-pointer">
+                                + Thêm vào đơn (Nhiều món)
+                            </button>
+                            <button type="submit" id="btn-submit" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>Lưu vào sổ</span>
+                            </button>
+                        </div>
+
+                        <!-- Giỏ hàng nhiều món (Hiện khi có món được thêm) -->
+                        <div id="order-cart-box" class="hidden p-3.5 rounded-xl bg-teal-50/60 border border-teal-200 space-y-3">
+                            <div class="flex items-center justify-between border-b border-teal-200/70 pb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold text-teal-950">Đơn hàng nhiều món</span>
+                                    <span id="cart-count" class="px-2 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-semibold">0 món</span>
+                                </div>
+                                <button type="button" onclick="clearOrderCart()" class="text-[11px] font-medium text-rose-600 hover:underline cursor-pointer">Xóa đơn</button>
+                            </div>
+                            <div id="order-cart-list" class="divide-y divide-teal-200/60 text-xs max-h-40 overflow-y-auto"></div>
+                            <div class="pt-2 border-t border-teal-200/80 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium text-teal-900">Tổng cộng cả đơn</span>
+                                    <span id="cart-total-amount" class="text-base font-bold text-teal-800 tabular-nums">0 ₫</span>
+                                </div>
+                                <div id="cart-cash-row" class="flex items-center justify-between gap-2">
+                                    <input type="text" id="cart-customer-cash" inputmode="numeric" placeholder="Khách đưa cả đơn..." oninput="handleCartCashInput(this)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-teal-200 bg-white text-xs font-medium tabular-nums focus:outline-none focus:border-teal-600">
+                                    <div class="text-right shrink-0">
+                                        <span class="text-[10px] text-slate-500 block">Tiền thối</span>
+                                        <span id="cart-preview-change" class="text-xs font-semibold text-teal-700 tabular-nums">0 ₫</span>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="checkoutOrderCart()" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-all cursor-pointer">
+                                    Hoàn Tất Đơn & Ghi Vào Sổ
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- CỘT PHẢI: BẢNG LỊCH SỬ DOANH THU -->
+                <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-sm font-semibold text-slate-900">Lịch Sử Bán Hàng Trong Kỳ</h2>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Tự động lưu đám mây & kết xuất sổ chi tiết S1-HKD</p>
+                            </div>
+                            <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/80">
+                                <input type="checkbox" id="export-group-by-day" checked class="rounded border-slate-300 text-teal-700 focus:ring-teal-600">
+                                <span>Gộp món giống nhau theo ngày khi xuất thuế</span>
+                            </label>
+                        </div>
+
+                        <!-- Ô tìm kiếm -->
+                        <div class="relative">
+                            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input type="text" id="search-history" oninput="renderRecords()" placeholder="Tìm theo ngày (VD: 09/12), tên món, tiền mặt, chuyển khoản..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
+                        </div>
+                    </div>
+
+                    <!-- Bảng dữ liệu -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3 px-4">Ngày</th>
+                                    <th class="py-3 px-3">Món & Thanh toán</th>
+                                    <th class="py-3 px-3 text-right">SL</th>
+                                    <th class="py-3 px-3 text-right">Đơn giá</th>
+                                    <th class="py-3 px-4 text-right">Thành tiền</th>
+                                    <th class="py-3 px-3 text-center">Sửa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="records-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Trạng thái trống -->
+                    <div id="empty-state" class="hidden py-12 px-4 text-center">
+                        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                        </div>
+                        <p class="text-xs font-medium text-slate-600">Chưa có dữ liệu bán hàng trong kỳ này</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Chọn món bên trái và bấm Lưu vào sổ để bắt đầu ghi nhận.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- TAB 2: QUẢN LÝ THỰC ĐƠN -->
+        <div id="view-menu-mgr" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-900">Quản Lý Thực Đơn & Bảng Giá</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Thêm món mới, đổi giá bán hoặc ẩn món hết hàng — tự động đồng bộ sang mọi máy.</p>
+                    </div>
+                    <button type="button" onclick="resetMenuToDefault()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer">
+                        Khôi phục thực đơn gốc
+                    </button>
+                </div>
+
+                <form onsubmit="handleAddMenuItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Nhóm đồ uống</label>
+                        <select id="new-menu-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600"></select>
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Tên món mới</label>
                         <input type="text" id="new-menu-name" required placeholder="Ví dụ: Cà phê cốt dừa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                     </div>
                     <div class="sm:col-span-2">
@@ -200,216 +469,148 @@
                     </button>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-        // --- KẾT NỐI ĐÁM MÂY SUPABASE (ĐỒNG BỘ ĐA THIẾT BỊ) ---
-        const SUPABASE_URL = 'https://nrirfmrsccfsshzcucsj.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_IL8T7r_bW8Wa-7Z6kI4xwg_TP6BH9i3';
+                    <button type="button" onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer">
+                        Tải tệp sao lưu (.json)
+                    </button>
+                    <label class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium transition-colors cursor-pointer">
+                        <span>Khôi phục từ tệp (.json)</span>
+                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </main>
 
-        function getSupabaseHeaders(extra = {}) {
-            const headers = {
-                'apikey': SUPABASE_KEY,
-                'Content-Type': 'application/json',
-                ...extra
-            };
-            if (SUPABASE_KEY.startsWith('eyJ')) {
-                headers['Authorization'] = `Bearer ${SUPABASE_KEY}`;
+    <!-- Hộp thoại xác nhận xóa -->
+    <div id="delete-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 space-y-4">
+            <div>
+                <h3 class="text-sm font-semibold text-slate-900">Xác nhận xóa dòng doanh thu?</h3>
+                <p class="text-xs text-slate-500 mt-1">Dữ liệu đã xóa sẽ không thể khôi phục và tự động xóa trên các thiết bị đồng bộ.</p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeDeleteModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Hủy</button>
+                <button id="confirm-delete-btn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-medium text-white cursor-pointer">Xóa ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- THỰC ĐƠN GỐC TỪ MENU QUÁN CÀ PHÊ ---
+        const DEFAULT_CAFE_MENU_DATA = [
+            {
+                category: 'Cà phê truyền thống',
+                items: [
+                    { name: 'Cà phê đá', price: 12000 },
+                    { name: 'Cà phê sữa', price: 15000 },
+                    { name: 'Bạc xỉu', price: 15000 }
+                ]
+            },
+            {
+                category: 'Cà phê & Latte',
+                items: [
+                    { name: 'CF muối', price: 18000 },
+                    { name: 'CF bơ đậu phộng', price: 20000 },
+                    { name: 'Bạc xỉu CRM muối', price: 20000 },
+                    { name: 'Matcha latte', price: 20000 },
+                    { name: 'Cacao latte', price: 20000 },
+                    { name: 'Khoai môn latte', price: 20000 },
+                    { name: 'Matcha latte kem muối', price: 25000 },
+                    { name: 'Cacao latte kem muối', price: 25000 },
+                    { name: 'Khoai môn latte kem muối', price: 25000 },
+                    { name: 'Matcha latte oreo', price: 25000 },
+                    { name: 'Matcha latte caramel muối', price: 25000 },
+                    { name: 'Cacao sữa bánh milo', price: 25000 },
+                    { name: 'Matcha cold whisk', price: 25000 },
+                    { name: 'Khoai môn cheese', price: 30000 }
+                ]
+            },
+            {
+                category: 'Trà & Đồ uống khác',
+                items: [
+                    { name: 'Trà Đào', price: 20000 },
+                    { name: 'Trà Sen Vàng', price: 35000 },
+                    { name: 'Trà Việt Quất', price: 20000 },
+                    { name: 'Trà Vải', price: 20000 },
+                    { name: 'Trà cam', price: 20000 },
+                    { name: 'Trà lựu', price: 20000 },
+                    { name: 'Trà tắc cam xí muội', price: 20000 },
+                    { name: 'Trà tắc', price: 12000 },
+                    { name: 'Đá me', price: 20000 },
+                    { name: 'Sâm dứa', price: 20000 }
+                ]
+            },
+            {
+                category: 'Trà sữa',
+                items: [
+                    { name: 'Trà sữa truyền thống (M)', price: 20000 },
+                    { name: 'Trà sữa truyền thống (L)', price: 25000 },
+                    { name: 'Trà sữa olong (M)', price: 20000 },
+                    { name: 'Trà sữa olong (L)', price: 25000 },
+                    { name: 'Trà sữa thái xanh (M)', price: 20000 },
+                    { name: 'Trà sữa thái xanh (L)', price: 25000 },
+                    { name: 'Trà sữa khoai môn (M)', price: 20000 },
+                    { name: 'Trà sữa khoai môn (L)', price: 25000 },
+                    { name: 'TS truyền thống kem trứng (M)', price: 25000 },
+                    { name: 'TS truyền thống kem trứng (L)', price: 30000 },
+                    { name: 'TS olong kem trứng (M)', price: 25000 },
+                    { name: 'TS olong kem trứng (L)', price: 30000 },
+                    { name: 'TS thái xanh kem trứng (M)', price: 25000 },
+                    { name: 'TS thái xanh kem trứng (L)', price: 30000 },
+                    { name: 'TS khoai môn kem trứng (M)', price: 25000 },
+                    { name: 'TS khoai môn kem trứng (L)', price: 30000 }
+                ]
+            },
+            {
+                category: 'Đá xay',
+                items: [
+                    { name: 'Đá xay Trà xanh', price: 25000 },
+                    { name: 'Đá xay Cookie', price: 25000 },
+                    { name: 'Đá xay Cacao', price: 25000 },
+                    { name: 'Đá xay Cà phê', price: 25000 }
+                ]
+            },
+            {
+                category: 'Nước ép',
+                items: [
+                    { name: 'Nước ép Ổi', price: 15000 },
+                    { name: 'Nước ép Chanh dây', price: 20000 },
+                    { name: 'Nước ép Thơm', price: 20000 },
+                    { name: 'Nước ép Cà rốt', price: 18000 },
+                    { name: 'Nước ép Dưa hấu', price: 15000 },
+                    { name: 'Nước ép Cam', price: 15000 },
+                    { name: 'Nước ép Cam carrot', price: 20000 },
+                    { name: 'Nước ép Thơm carrot', price: 25000 }
+                ]
+            },
+            {
+                category: 'Sữa chua',
+                items: [
+                    { name: 'Sữa chua Việt quất (M)', price: 25000 },
+                    { name: 'Sữa chua Việt quất (L)', price: 30000 },
+                    { name: 'Sữa chua Ổi (M)', price: 25000 },
+                    { name: 'Sữa chua Ổi (L)', price: 30000 },
+                    { name: 'Sữa chua Xoài (M)', price: 25000 },
+                    { name: 'Sữa chua Xoài (L)', price: 30000 },
+                    { name: 'Sữa chua Dâu (M)', price: 25000 },
+                    { name: 'Sữa chua Dâu (L)', price: 30000 },
+                    { name: 'Sữa chua Dưa lưới (M)', price: 25000 },
+                    { name: 'Sữa chua Dưa lưới (L)', price: 30000 },
+                    { name: 'Sữa chua Nho (M)', price: 25000 },
+                    { name: 'Sữa chua Nho (L)', price: 30000 },
+                    { name: 'Sữa chua Chanh dây (M)', price: 25000 },
+                    { name: 'Sữa chua Chanh dây (L)', price: 30000 }
+                ]
+            },
+            {
+                category: 'Tráng miệng',
+                items: [
+                    { name: 'Rau câu', price: 65000 },
+                    { name: 'Sữa chua túi', price: 35000 },
+                    { name: 'Kem chuối miếng', price: 85000 },
+                    { name: 'Kem chuối mix', price: 60000 }
+                ]
             }
-            return headers;
-        }
-
-        function setCloudStatus(state, text) {
-            const badge = document.getElementById('cloud-sync-badge');
-            const dot = document.getElementById('cloud-sync-dot');
-            const label = document.getElementById('cloud-sync-text');
-            if (!badge || !dot || !label) return;
-
-            label.textContent = text;
-            badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium border';
-            if (state === 'online') {
-                badge.classList.add('bg-teal-50', 'text-teal-800', 'border-teal-200');
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-teal-500';
-            } else if (state === 'syncing') {
-                badge.classList.add('bg-sky-50', 'text-sky-700', 'border-sky-200');
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse';
-            } else {
-                badge.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-            }
-        }
-
-        async function syncFromCloud(showNotification = false) {
-            setCloudStatus('syncing', 'Đang đồng bộ...');
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 5000);
-                const [salesRes, settingsRes] = await Promise.all([
-                    fetch(`${SUPABASE_URL}/rest/v1/cafe_sales?select=*&order=date.desc,created_at.asc`, {
-                        headers: getSupabaseHeaders(),
-                        signal: controller.signal
-                    }),
-                    fetch(`${SUPABASE_URL}/rest/v1/cafe_settings?select=*`, {
-                        headers: getSupabaseHeaders(),
-                        signal: controller.signal
-                    })
-                ]);
-                clearTimeout(timer);
-
-                if (!salesRes.ok) {
-                    const errText = await salesRes.text();
-                    throw new Error(errText || `HTTP ${salesRes.status}`);
-                }
-
-                const cloudRows = await salesRes.json();
-                if (Array.isArray(cloudRows)) {
-                    // Đẩy các dòng chỉ có trên máy (nếu có) lên Cloud trước khi gộp
-                    const cloudIds = new Set(cloudRows.map(r => String(r.id)));
-                    const localOnly = salesRecords.filter(r => !cloudIds.has(String(r.id)));
-                    if (localOnly.length > 0) {
-                        await pushRecordsToCloud(localOnly);
-                        const reFetch = await fetch(`${SUPABASE_URL}/rest/v1/cafe_sales?select=*&order=date.desc,created_at.asc`, {
-                            headers: getSupabaseHeaders()
-                        });
-                        if (reFetch.ok) {
-                            const updatedRows = await reFetch.json();
-                            salesRecords = updatedRows.map(mapCloudRowToRecord);
-                        }
-                    } else {
-                        salesRecords = cloudRows.map(mapCloudRowToRecord);
-                    }
-                    localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
-                }
-
-                if (settingsRes.ok) {
-                    const settingsRows = await settingsRes.json();
-                    if (Array.isArray(settingsRows)) {
-                        const menuRow = settingsRows.find(s => s.key === 'cafe_menu');
-                        const taxRow = settingsRows.find(s => s.key === 'cafe_tax_profile');
-                        if (menuRow && menuRow.value) {
-                            try {
-                                const parsedMenu = JSON.parse(menuRow.value);
-                                if (Array.isArray(parsedMenu) && parsedMenu.length > 0) {
-                                    CAFE_MENU_DATA = parsedMenu;
-                                    localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(CAFE_MENU_DATA));
-                                    renderMenuSelector();
-                                }
-                            } catch (e) {}
-                        }
-                        if (taxRow && taxRow.value) {
-                            try {
-                                const parsedTax = JSON.parse(taxRow.value);
-                                if (parsedTax && typeof parsedTax === 'object') {
-                                    taxProfile = parsedTax;
-                                    localStorage.setItem(STORAGE_KEY_TAX_PROFILE, JSON.stringify(taxProfile));
-                                    initDefaults();
-                                }
-                            } catch (e) {}
-                        }
-                    }
-                }
-
-                renderRecords();
-                setCloudStatus('online', 'Đã đồng bộ Cloud');
-                if (showNotification) showToast('Đã đồng bộ dữ liệu mới nhất từ Cloud!');
-            } catch (err) {
-                setCloudStatus('offline', 'Lưu cục bộ');
-                if (showNotification) {
-                    showToast('Chưa đồng bộ được Cloud (Kiểm tra bảng cafe_sales hoặc mạng)', 'error');
-                }
-            }
-        }
-
-        function mapCloudRowToRecord(row) {
-            return {
-                id: String(row.id),
-                date: row.date,
-                itemName: row.item_name || 'Cà phê & Đồ uống',
-                qty: Number(row.qty) || 1,
-                price: Number(row.price) || 0,
-                total: Number(row.total) || 0,
-                paymentMethod: row.payment_method || 'Tiền mặt',
-                note: row.note || '',
-                createdAt: row.created_at || new Date().toISOString()
-            };
-        }
-
-        async function pushRecordsToCloud(recordsArray) {
-            if (!recordsArray || recordsArray.length === 0) return;
-            setCloudStatus('syncing', 'Đang lưu Cloud...');
-            try {
-                const payload = recordsArray.map(r => ({
-                    id: String(r.id),
-                    date: r.date,
-                    item_name: r.itemName,
-                    qty: Number(r.qty),
-                    price: Number(r.price),
-                    total: Number(r.total),
-                    payment_method: r.paymentMethod || 'Tiền mặt',
-                    note: r.note || '',
-                    created_at: r.createdAt || new Date().toISOString()
-                }));
-
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/cafe_sales`, {
-                    method: 'POST',
-                    headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
-                    body: JSON.stringify(payload)
-                });
-                if (!res.ok) throw new Error('Insert failed');
-                setCloudStatus('online', 'Đã đồng bộ Cloud');
-            } catch (e) {
-                setCloudStatus('offline', 'Lưu cục bộ');
-            }
-        }
-
-        async function updateRecordOnCloud(rec) {
-            setCloudStatus('syncing', 'Đang cập nhật...');
-            try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/cafe_sales?id=eq.${encodeURIComponent(rec.id)}`, {
-                    method: 'PATCH',
-                    headers: getSupabaseHeaders(),
-                    body: JSON.stringify({
-                        date: rec.date,
-                        item_name: rec.itemName,
-                        qty: Number(rec.qty),
-                        price: Number(rec.price),
-                        total: Number(rec.total),
-                        payment_method: rec.paymentMethod || 'Tiền mặt',
-                        note: rec.note || ''
-                    })
-                });
-                if (!res.ok) throw new Error('Patch failed');
-                setCloudStatus('online', 'Đã đồng bộ Cloud');
-            } catch (e) {
-                setCloudStatus('offline', 'Lưu cục bộ');
-            }
-        }
-
-        async function deleteRecordOnCloud(id) {
-            setCloudStatus('syncing', 'Đang xóa...');
-            try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/cafe_sales?id=eq.${encodeURIComponent(id)}`, {
-                    method: 'DELETE',
-                    headers: getSupabaseHeaders()
-                });
-                if (!res.ok) throw new Error('Delete failed');
-                setCloudStatus('online', 'Đã đồng bộ Cloud');
-            } catch (e) {
-                setCloudStatus('offline', 'Lưu cục bộ');
-            }
-        }
-
-        async function saveSettingToCloud(key, valueObj) {
-            try {
-                await fetch(`${SUPABASE_URL}/rest/v1/cafe_settings`, {
-                    method: 'POST',
-                    headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
-                    body: JSON.stringify([{ key, value: JSON.stringify(valueObj) }])
-                });
-            } catch (e) {}
-        }
-
-        function saveMenuToStorage() {
-            localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(CAFE_MENU_DATA));
-            saveSettingToCloud('cafe_menu', CAFE_MENU_DATA);
-        }
         ];
 
         const STORAGE_KEY_MENU = 'cafe_custom_menu_v1';
@@ -481,7 +682,7 @@
             setCloudStatus('syncing', 'Đang đồng bộ...');
             try {
                 const [remoteSales, remoteSettings] = await Promise.all([
-                    supabaseFetch('cafe_sales?select=*&order=date.desc,created_at.desc'),
+                    supabaseFetch('cafe_sales?select=*&order=date.desc,created_at.asc'),
                     supabaseFetch('cafe_settings?select=*')
                 ]);
 
@@ -498,7 +699,6 @@
                         createdAt: r.created_at || new Date().toISOString()
                     }));
 
-                    // Nếu cloud chưa có dữ liệu nhưng máy hiện tại đang có dữ liệu cục bộ, đẩy lên cloud lần đầu
                     if (mappedSales.length === 0 && salesRecords.length > 0) {
                         await pushSalesBatchToCloud(salesRecords);
                     } else {
@@ -644,6 +844,7 @@
                 document.getElementById('input-qty').value = 1;
             }
             calculateTotal();
+            calculateChange();
             renderCustomItemPreview();
         }
 
@@ -655,6 +856,7 @@
                     if (exactMatch) {
                         document.getElementById('input-price').value = formatNumber(exactMatch.price);
                         calculateTotal();
+                        calculateChange();
                         break;
                     }
                 }
@@ -779,16 +981,12 @@
             calculateTotal();
         }
 
-        function setQuickPrice(price) {
-            document.getElementById('input-price').value = formatNumber(price);
-            calculateTotal();
-        }
-
         function adjustQty(delta) {
             const qtyEl = document.getElementById('input-qty');
             const current = parseInt(qtyEl.value, 10) || 0;
             qtyEl.value = Math.max(1, current + delta);
             calculateTotal();
+            calculateChange();
         }
 
         function handleCashInput(input) {
@@ -804,13 +1002,13 @@
             if (!changeEl) return;
             if (cash <= 0) {
                 changeEl.textContent = '0 ₫';
-                changeEl.className = 'text-teal-700 tabular-nums';
+                changeEl.className = 'text-xs font-semibold text-teal-700 tabular-nums';
             } else if (cash < total) {
                 changeEl.textContent = 'Thiếu ' + formatVND(total - cash);
-                changeEl.className = 'text-rose-600 tabular-nums';
+                changeEl.className = 'text-xs font-semibold text-rose-600 tabular-nums';
             } else {
                 changeEl.textContent = formatVND(cash - total);
-                changeEl.className = 'text-teal-700 tabular-nums';
+                changeEl.className = 'text-xs font-semibold text-teal-700 tabular-nums';
             }
         }
 
@@ -897,13 +1095,13 @@
             if (!changeEl) return;
             if (cash <= 0) {
                 changeEl.textContent = '0 ₫';
-                changeEl.className = 'text-teal-700 tabular-nums';
+                changeEl.className = 'text-xs font-semibold text-teal-700 tabular-nums';
             } else if (cash < total) {
                 changeEl.textContent = 'Thiếu ' + formatVND(total - cash);
-                changeEl.className = 'text-rose-600 tabular-nums';
+                changeEl.className = 'text-xs font-semibold text-rose-600 tabular-nums';
             } else {
                 changeEl.textContent = formatVND(cash - total);
-                changeEl.className = 'text-teal-700 tabular-nums';
+                changeEl.className = 'text-xs font-semibold text-teal-700 tabular-nums';
             }
         }
 
