@@ -1,0 +1,17 @@
+{
+     "name": "Sổ Bán Hàng Cà Phê",
+     "short_name": "Sổ Cà Phê",
+     "start_url": "/",
+     "display": "standalone",
+     "background_color": "#f8fafc",
+     "theme_color": "#6f4533",
+     "orientation": "portrait",
+     "icons": [
+       {
+         "src": "https://cdn-icons-png.flaticon.com/512/924/924514.png",
+         "sizes": "512x512",
+         "type": "image/png",
+         "purpose": "any maskable"
+       }
+     ]
+   }
