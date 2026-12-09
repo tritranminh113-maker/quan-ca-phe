@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sổ Doanh Thu Quán Cà Phê - Báo Cáo Thuế</title>
+    <meta name="theme-color" content="#0F172A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Sổ Doanh Thu Quán Cà Phê • Báo Cáo Thuế</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- SheetJS (xlsx) để xuất file Excel .xlsx chuẩn định dạng -->
@@ -17,20 +19,22 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
                     },
                     colors: {
-                        coffee: {
-                            50: '#fdf8f6',
-                            100: '#f2e8e5',
-                            200: '#eaddd7',
-                            300: '#e0cec7',
-                            400: '#d2bab0',
-                            500: '#a77b68',
-                            600: '#8a5a44',
-                            700: '#6f4533',
-                            800: '#543325',
-                            900: '#3b2319',
+                        brand: {
+                            50: '#F8FAFC',
+                            100: '#F1F5F9',
+                            200: '#E2E8F0',
+                            700: '#1E293B',
+                            800: '#0F172A',
+                            900: '#090D16',
+                        },
+                        accent: {
+                            DEFAULT: '#0D9488',
+                            hover: '#0F766E',
+                            light: '#F0FDFA',
+                            border: '#CCFBF1'
                         }
                     }
                 }
@@ -39,11 +43,12 @@
     </script>
     <style>
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
             -webkit-tap-highlight-color: transparent;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
         }
-        /* Ẩn mũi tên tăng giảm mặc định của input number */
         input[type=number]::-webkit-inner-spin-button, 
         input[type=number]::-webkit-outer-spin-button { 
             -webkit-appearance: none; 
@@ -52,24 +57,31 @@
         input[type=number] {
             -moz-appearance: textfield;
         }
-        .tab-active {
-            border-bottom: 2px solid #8a5a44;
-            color: #6f4533;
-            font-weight: 600;
+        .tab-btn-active {
+            background-color: #FFFFFF;
+            color: #0F172A;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="antialiased min-h-screen flex flex-col selection:bg-teal-500/15 selection:text-teal-900">
 
     <!-- Thông báo nổi (Toast) -->
-    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none max-w-sm sm:ml-auto"></div>
 
-    <!-- Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- Header tối giản chuẩn POS hiện đại -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-coffee-700 text-white flex items-center justify-center shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
                         <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
                         <line x1="6" x2="6" y1="2" y2="4"/>
@@ -78,87 +90,93 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Sổ Bán Hàng Cà Phê</h1>
-                    <p class="text-xs text-slate-500">Ghi nhận doanh thu & Xuất báo cáo thuế</p>
+                    <h1 class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight leading-tight">Sổ Bán Hàng Cà Phê</h1>
+                    <p class="text-[11px] text-slate-500">Quản lý quầy & Xuất sổ thuế S1-HKD</p>
                 </div>
             </div>
 
+            <!-- Thanh điều hướng Tab dạng Segmented Control tinh tế -->
+            <nav class="order-3 lg:order-2 w-full lg:w-auto flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 overflow-x-auto no-scrollbar">
+                <button id="tab-btn-sales" onclick="switchTab('sales')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 tab-btn-active whitespace-nowrap transition-all cursor-pointer">
+                    Bán hàng & Lịch sử
+                </button>
+                <button id="tab-btn-menu-mgr" onclick="switchTab('menu-mgr')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all cursor-pointer">
+                    Thực đơn
+                </button>
+                <button id="tab-btn-tax-info" onclick="switchTab('tax-info')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all cursor-pointer">
+                    Hộ kinh doanh & Sao lưu
+                </button>
+            </nav>
+
             <!-- Bộ lọc Tháng/Năm & Nút Xuất Excel Thuế -->
-            <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-                <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <div class="order-2 lg:order-3 flex items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 transition-colors">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
                     </svg>
-                    <input type="month" id="filter-month" class="bg-transparent text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
+                    <input type="month" id="filter-month" class="bg-transparent text-xs sm:text-sm font-medium text-slate-800 focus:outline-none cursor-pointer">
                 </div>
 
-                <button onclick="exportTaxExcel()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <button onclick="exportTaxExcel()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition-all cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
                     </svg>
                     <span>Xuất Excel Thuế</span>
                 </button>
             </div>
         </div>
-
-        <!-- Thanh điều hướng Tab -->
-        <div class="max-w-5xl mx-auto px-4 flex gap-6 text-sm font-medium text-slate-500 border-t border-slate-100 overflow-x-auto">
-            <button id="tab-btn-sales" onclick="switchTab('sales')" class="py-3 tab-active whitespace-nowrap transition-colors">Ghi Sổ & Lịch Sử</button>
-            <button id="tab-btn-menu-mgr" onclick="switchTab('menu-mgr')" class="py-3 hover:text-slate-800 whitespace-nowrap transition-colors">Quản Lý Menu</button>
-            <button id="tab-btn-tax-info" onclick="switchTab('tax-info')" class="py-3 hover:text-slate-800 whitespace-nowrap transition-colors">Hộ Kinh Doanh & Sao Lưu</button>
-        </div>
     </header>
 
     <!-- Nội dung chính -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
         
         <!-- TAB 1: GHI SỔ & LỊCH SỬ -->
         <div id="view-sales" class="space-y-6">
             
-            <!-- 3 Thẻ Tổng Quan Tháng -->
+            <!-- 3 Thẻ Tổng Quan Tháng (KPI Strip tối giản) -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng Số Ly Bán (Tháng)</span>
-                        <span class="p-2 rounded-lg bg-coffee-50 text-coffee-700">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
+                        <span class="text-xs font-medium text-slate-500">Tổng số ly bán</span>
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
                         </span>
                     </div>
-                    <p id="stat-total-cups" class="text-2xl font-bold text-slate-900 mt-2">0 ly</p>
-                    <p id="stat-days-count" class="text-xs text-slate-500 mt-1">0 ngày có phát sinh doanh thu</p>
+                    <p id="stat-total-cups" class="text-2xl font-semibold text-slate-900 tabular-nums tracking-tight mt-2">0 ly</p>
+                    <p id="stat-days-count" class="text-xs text-slate-400 mt-1">0 ngày phát sinh doanh thu</p>
                 </div>
 
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đơn Giá Bình Quân</span>
-                        <span class="p-2 rounded-lg bg-amber-50 text-amber-600">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <span class="text-xs font-medium text-slate-500">Đơn giá bình quân</span>
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                         </span>
                     </div>
-                    <p id="stat-avg-price" class="text-2xl font-bold text-slate-900 mt-2">0 ₫</p>
-                    <p class="text-xs text-slate-500 mt-1">Tính trên tổng doanh thu / số ly</p>
+                    <p id="stat-avg-price" class="text-2xl font-semibold text-slate-900 tabular-nums tracking-tight mt-2">0 ₫</p>
+                    <p class="text-xs text-slate-400 mt-1">Trung bình trên mỗi ly bán ra</p>
                 </div>
 
-                <div class="bg-coffee-800 text-white p-5 rounded-2xl shadow-sm">
+                <div class="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-coffee-200">Tổng Doanh Thu Tháng</span>
-                        <span class="p-2 rounded-lg bg-white/10 text-coffee-100">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                        <span class="text-xs font-medium text-slate-400">Tổng doanh thu tháng</span>
+                        <span class="w-7 h-7 rounded-lg bg-white/10 text-teal-400 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
                         </span>
                     </div>
-                    <p id="stat-total-revenue" class="text-2xl font-bold text-white mt-2">0 ₫</p>
-                    <p class="text-xs text-coffee-200 mt-1">Doanh thu tính thuế theo kỳ</p>
+                    <p id="stat-total-revenue" class="text-2xl font-semibold text-white tabular-nums tracking-tight mt-2">0 ₫</p>
+                    <p class="text-xs text-slate-400 mt-1">Doanh thu tính thuế theo kỳ</p>
                 </div>
             </div>
 
-            <!-- Khung Nhập Doanh Thu Ngày & Bảng Lịch Sử -->
+            <!-- Khung Nhập Doanh Thu & Bảng Lịch Sử -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 
-                <!-- Form Nhập Dữ Liệu (5 cột trên PC) -->
-                <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 id="form-title" class="text-base font-bold text-slate-900">Ghi Nhận Doanh Thu Ngày</h2>
-                        <button type="button" id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs font-semibold text-rose-600 hover:underline">Hủy sửa</button>
+                <!-- Form Nhập Dữ Liệu (5 cột) -->
+                <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80">
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                        <h2 id="form-title" class="text-sm font-semibold text-slate-900">Ghi Nhận Doanh Thu</h2>
+                        <button type="button" id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700">Hủy sửa</button>
                     </div>
 
                     <form id="sales-form" onsubmit="handleSaveRecord(event)" class="space-y-4">
@@ -166,293 +184,295 @@
 
                         <!-- Ngày bán -->
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Ngày bán hàng <span class="text-rose-500">*</span></label>
-                            <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-coffee-600 focus:border-transparent">
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Ngày bán hàng</label>
+                            <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/60 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
                         </div>
 
-                        <!-- Tên nhóm món / Ghi chú diễn giải (dùng cho cột Diễn giải trên sổ thuế) -->
+                        <!-- Tên món / Diễn giải -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-semibold text-slate-600">Tên món / Diễn giải <span class="text-rose-500">*</span></label>
-                                <span class="text-[11px] font-medium text-coffee-700">Gõ tên món hoặc chọn từ Menu</span>
+                                <label class="block text-xs font-medium text-slate-600">Tên món / Diễn giải</label>
+                                <span class="text-[11px] text-slate-400">Gõ tên hoặc chạm menu</span>
                             </div>
-                            <input type="text" id="input-item-name" value="Cà phê đá" required autocomplete="off" oninput="handleItemNameTyping(this.value)" placeholder="VD: Cà phê sữa, Trà đào..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                            <input type="text" id="input-item-name" value="Cà phê đá" required autocomplete="off" oninput="handleItemNameTyping(this.value)" placeholder="Nhập tên đồ uống..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/60 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
                             
-                            <!-- Hiển thị gợi ý tức thì theo nội dung gõ tay kèm giá tiền -->
+                            <!-- Gợi ý món đang gõ tay kèm giá -->
                             <div id="custom-item-preview" class="hidden mt-2"></div>
 
-                            <!-- Bộ chọn nhanh theo nhóm Menu của quán -->
-                            <div class="mt-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
-                                <div id="menu-category-tabs" class="flex gap-1.5 overflow-x-auto pb-1">
-                                    <!-- Render tab nhóm món bằng JS -->
-                                </div>
-                                <div id="menu-items-grid" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-0.5">
-                                    <!-- Render danh sách món & giá bằng JS -->
-                                </div>
+                            <!-- Bộ chọn nhanh theo nhóm Menu -->
+                            <div class="mt-2.5 bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 space-y-2.5">
+                                <div id="menu-category-tabs" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+                                <div id="menu-items-grid" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-0.5"></div>
                             </div>
                         </div>
 
                         <!-- Số lượng ly & Đơn giá -->
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Số lượng (Ly) <span class="text-rose-500">*</span></label>
-                                <input type="number" id="input-qty" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="1" oninput="calculateTotal()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-coffee-600">
-                                <div class="flex gap-1 mt-1.5">
-                                    <button type="button" onclick="adjustQty(1)" class="flex-1 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-coffee-100 text-slate-700">+1</button>
-                                    <button type="button" onclick="adjustQty(2)" class="flex-1 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-coffee-100 text-slate-700">+2</button>
-                                    <button type="button" onclick="adjustQty(5)" class="flex-1 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-coffee-100 text-slate-700">+5</button>
-                                    <button type="button" onclick="adjustQty(10)" class="flex-1 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-coffee-100 text-slate-700">+10</button>
+                                <label class="block text-xs font-medium text-slate-600 mb-1.5">Số lượng (Ly)</label>
+                                <input type="number" id="input-qty" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="1" oninput="calculateTotal()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/60 border border-slate-200 text-base font-semibold text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
+                                <div class="grid grid-cols-4 gap-1 mt-1.5">
+                                    <button type="button" onclick="adjustQty(1)" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">+1</button>
+                                    <button type="button" onclick="adjustQty(2)" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">+2</button>
+                                    <button type="button" onclick="adjustQty(5)" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">+5</button>
+                                    <button type="button" onclick="adjustQty(10)" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">+10</button>
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Đơn giá / ly (VNĐ) <span class="text-rose-500">*</span></label>
-                                <input type="text" id="input-price" inputmode="numeric" pattern="[0-9.]*" required placeholder="25.000" oninput="handlePriceInput(this); renderCustomItemPreview();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                                <label class="block text-xs font-medium text-slate-600 mb-1.5">Đơn giá (VNĐ)</label>
+                                <input type="text" id="input-price" inputmode="numeric" pattern="[0-9.]*" required placeholder="25.000" oninput="handlePriceInput(this); renderCustomItemPreview();" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/60 border border-slate-200 text-base font-semibold text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
                                 <div class="grid grid-cols-4 gap-1 mt-1.5">
-                                    <button type="button" onclick="setQuickPrice(15000); renderCustomItemPreview();" class="py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-coffee-100 text-slate-700">15k</button>
-                                    <button type="button" onclick="setQuickPrice(20000); renderCustomItemPreview();" class="py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-coffee-100 text-slate-700">20k</button>
-                                    <button type="button" onclick="setQuickPrice(25000); renderCustomItemPreview();" class="py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-coffee-100 text-slate-700">25k</button>
-                                    <button type="button" onclick="setQuickPrice(30000); renderCustomItemPreview();" class="py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-coffee-100 text-slate-700">30k</button>
+                                    <button type="button" onclick="setQuickPrice(15000); renderCustomItemPreview();" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">15k</button>
+                                    <button type="button" onclick="setQuickPrice(20000); renderCustomItemPreview();" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">20k</button>
+                                    <button type="button" onclick="setQuickPrice(25000); renderCustomItemPreview();" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">25k</button>
+                                    <button type="button" onclick="setQuickPrice(30000); renderCustomItemPreview();" class="py-1 text-[11px] font-medium rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 tabular-nums transition-colors">30k</button>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Tổng thành tiền & Tính tiền thối nhanh -->
-                        <div class="bg-coffee-50 border border-coffee-200 rounded-xl p-3.5 space-y-2.5">
+                        <!-- Tổng thành tiền & Tính tiền thối -->
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2.5">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <span class="text-xs font-semibold text-coffee-800 block">Tổng số tiền (Thành tiền)</span>
-                                    <span class="text-[11px] text-coffee-600">Tự động tính = Số ly × Đơn giá</span>
+                                    <span class="text-xs font-medium text-slate-700 block">Thành tiền</span>
+                                    <span class="text-[11px] text-slate-400">Số ly × Đơn giá</span>
                                 </div>
-                                <span id="preview-total" class="text-xl font-bold text-coffee-900">0 ₫</span>
+                                <span id="preview-total" class="text-xl font-semibold text-slate-900 tabular-nums">0 ₫</span>
                             </div>
-                            <div id="cash-change-row" class="pt-2 border-t border-coffee-200/70 flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-medium text-coffee-700 shrink-0">Khách đưa:</span>
-                                <input type="text" id="input-customer-cash" inputmode="numeric" pattern="[0-9.]*" placeholder="Nhập tiền khách..." oninput="handleCashInput(this)" class="w-28 px-2.5 py-1 rounded-lg bg-white border border-coffee-300 text-xs font-bold text-right text-slate-800 focus:outline-none">
-                                <span class="text-[11px] font-semibold text-slate-600 shrink-0">Thối: <strong id="preview-change" class="text-emerald-700">0 ₫</strong></span>
+                            <div id="cash-change-row" class="pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-medium text-slate-500 shrink-0">Khách đưa:</span>
+                                <input type="text" id="input-customer-cash" inputmode="numeric" pattern="[0-9.]*" placeholder="0" oninput="handleCashInput(this)" class="w-28 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-right text-slate-800 tabular-nums focus:outline-none focus:border-teal-600">
+                                <span class="text-[11px] font-medium text-slate-500 shrink-0">Tiền thối: <strong id="preview-change" class="text-teal-700 tabular-nums">0 ₫</strong></span>
                             </div>
                         </div>
 
-                        <!-- Hình thức thanh toán (Tiền mặt / Chuyển khoản) -->
+                        <!-- Hình thức thanh toán (Icon Vector nét mảnh, không Emoji) -->
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Hình thức thanh toán</label>
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Hình thức thanh toán</label>
                             <div class="grid grid-cols-2 gap-2">
                                 <label class="cursor-pointer">
                                     <input type="radio" name="payment-method" value="Tiền mặt" class="peer sr-only" checked onchange="togglePaymentMethodUI()">
-                                    <div class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs font-semibold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-800 transition-all">
-                                        💵 Tiền mặt
+                                    <div class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white flex items-center justify-center gap-2 text-xs font-medium text-slate-600 peer-checked:bg-slate-900 peer-checked:border-slate-900 peer-checked:text-white transition-all">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                                        <span>Tiền mặt</span>
                                     </div>
                                 </label>
                                 <label class="cursor-pointer">
                                     <input type="radio" name="payment-method" value="Chuyển khoản" class="peer sr-only" onchange="togglePaymentMethodUI()">
-                                    <div class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs font-semibold text-slate-600 peer-checked:bg-sky-50 peer-checked:border-sky-500 peer-checked:text-sky-800 transition-all">
-                                        🏦 Chuyển khoản
+                                    <div class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white flex items-center justify-center gap-2 text-xs font-medium text-slate-600 peer-checked:bg-slate-900 peer-checked:border-slate-900 peer-checked:text-white transition-all">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h.01M17 7h.01M7 17h.01M12 12h.01M17 17h.01M12 7v5M7 12h10"/></svg>
+                                        <span>Chuyển khoản</span>
                                     </div>
                                 </label>
                             </div>
                         </div>
 
-                        <!-- Ghi chú thêm -->
+                        <!-- Ghi chú ca bán -->
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Ghi chú ca bán (Tùy chọn)</label>
-                            <input type="text" id="input-note" placeholder="VD: Bàn 3, mang đi, ca sáng..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Ghi chú (Tùy chọn)</label>
+                            <input type="text" id="input-note" placeholder="Bàn số, mang đi, ca làm việc..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50/60 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
                         </div>
 
-                        <!-- Nút Thêm vào giỏ đơn (Order nhiều món) & Lưu trực tiếp -->
+                        <!-- Nút hành động chính -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <button type="button" id="btn-add-to-cart" onclick="addToOrderCart()" class="w-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold text-sm py-3 rounded-xl transition-all cursor-pointer">
-                                + Thêm vào đơn (Nhiều món)
+                            <button type="button" id="btn-add-to-cart" onclick="addToOrderCart()" class="w-full inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-medium text-xs sm:text-sm py-3 rounded-xl transition-all cursor-pointer">
+                                <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                <span>Thêm vào đơn</span>
                             </button>
-                            <button type="submit" id="btn-submit" class="w-full bg-coffee-700 hover:bg-coffee-800 active:scale-[0.99] text-white font-semibold text-sm py-3 rounded-xl shadow-sm transition-all cursor-pointer">
-                                Lưu Ngay Vào Sổ
+                            <button type="submit" id="btn-submit" class="w-full inline-flex items-center justify-center gap-1.5 bg-accent hover:bg-accent-hover active:scale-[0.99] text-white font-medium text-xs sm:text-sm py-3 rounded-xl transition-all cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>Lưu vào sổ</span>
                             </button>
                         </div>
 
-                        <!-- Khung Giỏ Hàng Tạm (Order nhiều món cho 1 bàn) -->
+                        <!-- Khung Giỏ Hàng Tạm (Order nhiều món) -->
                         <div id="order-cart-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
                             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                                <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Đơn Hàng Đang Gọi (<span id="cart-count">0</span> món)</span>
-                                <button type="button" onclick="clearOrderCart()" class="text-[11px] font-semibold text-rose-600 hover:underline">Xóa đơn</button>
+                                <span class="text-xs font-semibold text-slate-800">Đơn hàng đang gọi (<span id="cart-count">0</span>)</span>
+                                <button type="button" onclick="clearOrderCart()" class="text-[11px] font-medium text-rose-600 hover:underline">Xóa đơn</button>
                             </div>
-                            <div id="order-cart-list" class="divide-y divide-slate-200 max-h-44 overflow-y-auto text-xs"></div>
-                            <div class="pt-2 border-t border-slate-200 space-y-2">
+                            <div id="order-cart-list" class="divide-y divide-slate-200/80 max-h-44 overflow-y-auto text-xs"></div>
+                            <div class="pt-2.5 border-t border-slate-200 space-y-2.5">
                                 <div class="flex items-center justify-between text-sm">
-                                    <span class="font-semibold text-slate-700">Tổng cộng cả đơn:</span>
-                                    <span id="cart-total-amount" class="font-bold text-base text-coffee-900">0 ₫</span>
+                                    <span class="font-medium text-slate-600">Tổng cả đơn:</span>
+                                    <span id="cart-total-amount" class="font-semibold text-base text-slate-900 tabular-nums">0 ₫</span>
                                 </div>
                                 <div id="cart-cash-row" class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-medium text-slate-600">Khách đưa:</span>
-                                    <input type="text" id="cart-customer-cash" inputmode="numeric" pattern="[0-9.]*" placeholder="Nhập tiền..." oninput="handleCartCashInput(this)" class="w-28 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-right text-slate-800">
-                                    <span class="text-[11px] font-semibold text-slate-600">Thối: <strong id="cart-preview-change" class="text-emerald-700">0 ₫</strong></span>
+                                    <span class="text-[11px] font-medium text-slate-500">Khách đưa:</span>
+                                    <input type="text" id="cart-customer-cash" inputmode="numeric" pattern="[0-9.]*" placeholder="0" oninput="handleCartCashInput(this)" class="w-28 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-right text-slate-800 tabular-nums">
+                                    <span class="text-[11px] font-medium text-slate-500">Thối: <strong id="cart-preview-change" class="text-teal-700 tabular-nums">0 ₫</strong></span>
                                 </div>
-                                <button type="button" onclick="checkoutOrderCart()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
-                                    ✓ Hoàn Tất Đơn & Ghi Vào Sổ
+                                <button type="button" onclick="checkoutOrderCart()" class="w-full inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm py-2.5 rounded-xl transition-all cursor-pointer">
+                                    <svg class="w-3.5 h-3.5 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                    <span>Hoàn tất đơn & Ghi sổ</span>
                                 </button>
                             </div>
                         </div>
                     </form>
                 </div>
 
-                <!-- Danh sách lịch sử bán hàng (7 cột trên PC) -->
-                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-5 border-b border-slate-100 space-y-3">
+                <!-- Danh sách lịch sử bán hàng (7 cột) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 space-y-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 class="text-base font-bold text-slate-900">Lịch Sử Bán Hàng Trong Tháng</h2>
-                                <p class="text-xs text-slate-500 mt-0.5">Nhấn vào dòng để sửa hoặc xóa nếu nhập nhầm</p>
+                                <h2 class="text-sm font-semibold text-slate-900">Lịch Sử Bán Hàng Trong Tháng</h2>
+                                <p class="text-xs text-slate-400 mt-0.5">Chạm biểu tượng bút để chỉnh sửa hoặc thùng rác để xóa</p>
                             </div>
-                            <div class="relative w-full sm:w-48">
-                                <input type="text" id="search-history" oninput="renderRecords()" placeholder="Tìm ngày, món, CK/TM..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-600">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <div class="relative w-full sm:w-52">
+                                <input type="text" id="search-history" oninput="renderRecords()" placeholder="Tìm ngày, tên món, CK..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
+                                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                             </div>
                         </div>
-                        <!-- Tổng hợp nhanh Tiền mặt & Chuyển khoản trong tháng -->
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+
+                        <!-- Tổng hợp Tiền mặt & Chuyển khoản + Tùy chọn gộp sổ -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold">
-                                    Tiền mặt: <strong id="stat-cash-total">0 ₫</strong>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    Tiền mặt: <strong id="stat-cash-total" class="text-slate-900 tabular-nums">0 ₫</strong>
                                 </span>
-                                <span class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 font-semibold">
-                                    Chuyển khoản: <strong id="stat-transfer-total">0 ₫</strong>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                    Chuyển khoản: <strong id="stat-transfer-total" class="text-slate-900 tabular-nums">0 ₫</strong>
                                 </span>
                             </div>
-                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-600 font-medium">
-                                <input type="checkbox" id="export-group-by-day" checked class="w-3.5 h-3.5 rounded accent-emerald-600">
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-500 hover:text-slate-700">
+                                <input type="checkbox" id="export-group-by-day" checked class="w-3.5 h-3.5 rounded accent-teal-600">
                                 <span>Gộp món giống nhau theo ngày khi xuất thuế</span>
                             </label>
                         </div>
                     </div>
 
-                    <!-- Bảng dữ liệu -->
+                    <!-- Bảng dữ liệu tối giản -->
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
-                                    <th class="py-3 px-4 font-semibold">Ngày</th>
-                                    <th class="py-3 px-3 font-semibold">Diễn giải</th>
-                                    <th class="py-3 px-3 font-semibold text-right">SL (Ly)</th>
-                                    <th class="py-3 px-3 font-semibold text-right">Đơn giá</th>
-                                    <th class="py-3 px-4 font-semibold text-right">Tổng tiền</th>
-                                    <th class="py-3 px-3 font-semibold text-center">Thao tác</th>
+                                <tr class="bg-slate-50/80 text-slate-400 text-[11px] font-medium uppercase tracking-wider border-b border-slate-200/80">
+                                    <th class="py-3 px-4">Ngày</th>
+                                    <th class="py-3 px-3">Diễn giải</th>
+                                    <th class="py-3 px-3 text-right">SL</th>
+                                    <th class="py-3 px-3 text-right">Đơn giá</th>
+                                    <th class="py-3 px-4 text-right">Thành tiền</th>
+                                    <th class="py-3 px-3 text-center">Thao tác</th>
                                 </tr>
                             </thead>
-                            <tbody id="records-table-body" class="divide-y divide-slate-100 text-sm">
-                                <!-- Dữ liệu render bằng JS -->
-                            </tbody>
+                            <tbody id="records-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
 
                     <!-- Trạng thái trống -->
-                    <div id="empty-state" class="hidden py-12 px-4 text-center">
-                        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    <div id="empty-state" class="hidden py-14 px-4 text-center">
+                        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
                         </div>
-                        <p class="text-sm font-medium text-slate-600">Chưa có dữ liệu bán hàng trong tháng này</p>
-                        <p class="text-xs text-slate-400 mt-1">Hãy nhập số ly bán được trong ngày ở khung bên cạnh</p>
+                        <p class="text-sm font-medium text-slate-700">Chưa có dữ liệu bán hàng trong tháng này</p>
+                        <p class="text-xs text-slate-400 mt-1">Ghi nhận giao dịch ở khung bên cạnh để bắt đầu theo dõi</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- TAB 2: QUẢN LÝ MENU (THÊM MÓN / ĐỔI GIÁ / ẨN MÓN) -->
+        <!-- TAB 2: QUẢN LÝ MENU -->
         <div id="view-menu-mgr" class="hidden max-w-4xl mx-auto space-y-6">
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900">Thêm Món Mới Vào Thực Đơn</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Món mới thêm sẽ xuất hiện ngay trong bảng chọn nhanh khi bán hàng</p>
+                        <h2 class="text-base font-semibold text-slate-900">Thêm Món Mới Vào Thực Đơn</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Món mới thêm sẽ hiển thị ngay trong bảng chọn nhanh tại quầy</p>
                     </div>
-                    <button type="button" onclick="resetMenuToDefault()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-rose-200 transition-colors">
+                    <button type="button" onclick="resetMenuToDefault()" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-rose-200 transition-colors cursor-pointer">
                         Khôi phục menu gốc
                     </button>
                 </div>
 
                 <form onsubmit="handleAddMenuItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                     <div class="sm:col-span-4">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm đồ uống</label>
-                        <select id="new-menu-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-coffee-600"></select>
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Nhóm đồ uống</label>
+                        <select id="new-menu-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600"></select>
                     </div>
                     <div class="sm:col-span-4">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tên món mới</label>
-                        <input type="text" id="new-menu-name" required placeholder="VD: Cà phê cốt dừa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Tên món mới</label>
+                        <input type="text" id="new-menu-name" required placeholder="Ví dụ: Cà phê cốt dừa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Giá bán (VNĐ)</label>
-                        <input type="text" id="new-menu-price" inputmode="numeric" required placeholder="25.000" oninput="this.value = parseRawNumber(this.value) > 0 ? formatNumber(parseRawNumber(this.value)) : ''" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Giá bán (VNĐ)</label>
+                        <input type="text" id="new-menu-price" inputmode="numeric" required placeholder="25.000" oninput="this.value = parseRawNumber(this.value) > 0 ? formatNumber(parseRawNumber(this.value)) : ''" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold tabular-nums bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                     </div>
                     <div class="sm:col-span-2">
-                        <button type="submit" class="w-full bg-coffee-700 hover:bg-coffee-800 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
-                            + Thêm Món
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm py-2.5 rounded-xl transition-all cursor-pointer">
+                            Thêm món
                         </button>
                     </div>
                 </form>
             </div>
 
-            <div id="menu-manager-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Danh sách các nhóm món & chỉnh sửa giá render bằng JS -->
-            </div>
+            <div id="menu-manager-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
 
         <!-- TAB 3: THÔNG TIN HỘ KINH DOANH & SAO LƯU DỮ LIỆU -->
         <div id="view-tax-info" class="hidden max-w-2xl mx-auto space-y-6">
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-5">
                 <div class="border-b border-slate-100 pb-4">
-                    <h2 class="text-lg font-bold text-slate-900">Thông Tin Hộ Kinh Doanh (Khai Thuế)</h2>
-                    <p class="text-xs text-slate-500 mt-1">Thông tin này sẽ tự động điền vào phần đầu của tệp Excel <strong>Sổ Chi Tiết Doanh Thu Bán Hàng Hóa, Dịch Vụ</strong> theo mẫu Thông tư 88/2021/TT-BTC của Bộ Tài Chính.</p>
+                    <h2 class="text-base font-semibold text-slate-900">Thông Tin Hộ Kinh Doanh (Khai Thuế)</h2>
+                    <p class="text-xs text-slate-500 mt-1">Tự động điền vào phần đầu tệp Excel <strong>Sổ Chi Tiết Doanh Thu Bán Hàng Hóa, Dịch Vụ</strong> theo Thông tư 88/2021/TT-BTC.</p>
                 </div>
 
                 <form id="tax-profile-form" onsubmit="saveTaxProfile(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tên Hộ kinh doanh / Cá nhân kinh doanh</label>
-                        <input type="text" id="tax-business-name" placeholder="VD: HỘ KINH DOANH QUÁN CÀ PHÊ ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Tên Hộ kinh doanh / Cá nhân kinh doanh</label>
+                        <input type="text" id="tax-business-name" placeholder="HỘ KINH DOANH QUÁN CÀ PHÊ ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mã số thuế (MST)</label>
-                            <input type="text" id="tax-mst" placeholder="VD: 0312345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Mã số thuế (MST)</label>
+                            <input type="text" id="tax-mst" placeholder="0312345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ngành nghề kinh doanh</label>
-                            <input type="text" id="tax-industry" value="Dịch vụ ăn uống, giải khát (Quán cà phê)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Ngành nghề kinh doanh</label>
+                            <input type="text" id="tax-industry" value="Dịch vụ ăn uống, giải khát (Quán cà phê)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Địa chỉ địa điểm kinh doanh</label>
-                        <input type="text" id="tax-address" placeholder="VD: Số ..., Phường Vĩnh Tân, TP. Hồ Chí Minh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Địa chỉ địa điểm kinh doanh</label>
+                        <input type="text" id="tax-address" placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Người đại diện / Chủ hộ ký sổ</label>
-                            <input type="text" id="tax-owner" placeholder="VD: Trần Minh Trí" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Người đại diện / Chủ hộ ký sổ</label>
+                            <input type="text" id="tax-owner" placeholder="Họ và tên chủ hộ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Thuế suất khoán tham khảo (Dịch vụ ăn uống)</label>
-                            <input type="text" value="GTGT 3% + TNCN 1.5% = 4.5%" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-xs font-medium">
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Thuế suất khoán tham khảo</label>
+                            <input type="text" value="GTGT 3% + TNCN 1.5% = 4.5%" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100/70 text-slate-500 text-xs font-medium">
                         </div>
                     </div>
 
                     <div class="pt-2 flex justify-end">
-                        <button type="submit" class="bg-coffee-700 hover:bg-coffee-800 text-white font-semibold text-sm px-6 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
-                            Lưu Thông Tin Khai Thuế
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm px-5 py-2.5 rounded-xl transition-all cursor-pointer">
+                            Lưu thông tin khai thuế
                         </button>
                     </div>
                 </form>
             </div>
 
             <!-- Khung Sao Lưu & Khôi Phục Dữ Liệu -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <div class="border-b border-slate-100 pb-3">
-                    <h2 class="text-base font-bold text-slate-900">Sao Lưu & Khôi Phục Dữ Liệu Quán</h2>
-                    <p class="text-xs text-slate-500 mt-1">Tải tệp dự phòng gửi qua Zalo/Google Drive để bảo vệ dữ liệu hoặc chuyển sang điện thoại khác.</p>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-4">
+                <div class="border-b border-slate-100 pb-3.5">
+                    <h2 class="text-base font-semibold text-slate-900">Sao Lưu & Khôi Phục Dữ Liệu</h2>
+                    <p class="text-xs text-slate-500 mt-1">Tải tệp dự phòng gửi lưu qua Zalo hoặc Google Drive để bảo vệ sổ sách khi đổi thiết bị.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" onclick="exportBackupJSON()" class="flex-1 min-w-[180px] bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition-all cursor-pointer">
-                        ↓ Tải Tệp Sao Lưu (.json)
+                    <button type="button" onclick="exportBackupJSON()" class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm py-2.5 px-4 rounded-xl transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                        <span>Tải tệp sao lưu (.json)</span>
                     </button>
-                    <label class="flex-1 min-w-[180px] bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl text-center transition-all cursor-pointer">
-                        ↑ Khôi Phục Từ Tệp (.json)
+                    <label class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-medium text-xs sm:text-sm py-2.5 px-4 rounded-xl text-center transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                        <span>Khôi phục từ tệp (.json)</span>
                         <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
                     </label>
                 </div>
@@ -462,13 +482,13 @@
     </main>
 
     <!-- Hộp thoại xác nhận xóa -->
-    <div id="delete-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100">
-            <h3 class="text-base font-bold text-slate-900">Xác nhận xóa dòng doanh thu?</h3>
-            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Dữ liệu ngày bán này sẽ bị xóa khỏi sổ và không thể khôi phục.</p>
+    <div id="delete-modal" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 border border-slate-200">
+            <h3 class="text-base font-semibold text-slate-900">Xác nhận xóa dòng doanh thu?</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Dữ liệu này sẽ bị xóa khỏi sổ và không thể hoàn tác.</p>
             <div class="flex justify-end gap-2.5 mt-5">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
-                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700">Xóa ngay</button>
+                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">Hủy bỏ</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">Xóa ngay</button>
             </div>
         </div>
     </div>
@@ -610,17 +630,17 @@
             tabsContainer.innerHTML = CAFE_MENU_DATA.map((cat, idx) => {
                 const isActive = idx === activeMenuCategoryIndex;
                 const cls = isActive
-                    ? 'bg-coffee-700 text-white border-coffee-700'
+                    ? 'bg-slate-900 text-white border-slate-900'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
-                return `<button type="button" onclick="selectMenuCategory(${idx})" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap transition-colors ${cls}">${escapeHTML(cat.category)}</button>`;
+                return `<button type="button" onclick="selectMenuCategory(${idx})" class="px-2.5 py-1 rounded-lg border text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${cls}">${escapeHTML(cat.category)}</button>`;
             }).join('');
 
             const currentItems = (CAFE_MENU_DATA[activeMenuCategoryIndex]?.items || []).filter(i => !i.hidden);
             gridContainer.innerHTML = currentItems.map(item => `
                 <button type="button" onclick="selectMenuItem('${escapeHTML(item.name)}', ${item.price})"
-                    class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-coffee-500 hover:bg-coffee-50/50 text-left transition-all active:scale-[0.98]">
+                    class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg bg-white border border-slate-200/90 hover:border-teal-600 hover:bg-teal-50/40 text-left transition-all active:scale-[0.98] cursor-pointer">
                     <span class="text-xs font-medium text-slate-800 truncate">${escapeHTML(item.name)}</span>
-                    <span class="text-[11px] font-bold text-coffee-700 shrink-0">${item.price / 1000}k</span>
+                    <span class="text-[11px] font-semibold text-teal-700 tabular-nums shrink-0">${item.price / 1000}k</span>
                 </button>
             `).join('');
         }
@@ -640,11 +660,9 @@
             renderCustomItemPreview();
         }
 
-        // Xử lý khi người dùng tự nhập tay vào ô Tên món / Diễn giải
         function handleItemNameTyping(rawText) {
             const trimmed = rawText.trim().toLowerCase();
             if (trimmed) {
-                // Tìm món khớp chính xác tên trong menu để tự động điền giá nếu chưa nhập
                 for (const group of CAFE_MENU_DATA) {
                     const exactMatch = group.items.find(i => i.name.toLowerCase() === trimmed);
                     if (exactMatch) {
@@ -657,7 +675,6 @@
             renderCustomItemPreview();
         }
 
-        // Hiển thị thẻ món đang tự nhập kèm đơn giá ngay bên dưới ô nhập
         function renderCustomItemPreview() {
             const box = document.getElementById('custom-item-preview');
             if (!box) return;
@@ -671,7 +688,6 @@
                 return;
             }
 
-            // Lọc các món có chứa từ khóa đang gõ trong Menu
             const keyword = nameVal.toLowerCase();
             const matchedItems = [];
             CAFE_MENU_DATA.forEach(group => {
@@ -684,24 +700,23 @@
 
             const priceLabel = priceVal > 0 ? `${formatNumber(priceVal)} ₫` : 'Chưa nhập giá';
             let html = `
-                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-coffee-50 border border-coffee-300">
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-teal-50/70 border border-teal-200/80">
                     <div class="min-w-0 flex items-center gap-2">
-                        <span class="px-1.5 py-0.5 rounded bg-coffee-700 text-white text-[10px] font-semibold shrink-0">Đang nhập</span>
-                        <span class="text-xs font-bold text-coffee-900 truncate">${escapeHTML(nameVal)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-medium shrink-0">Đang nhập</span>
+                        <span class="text-xs font-semibold text-slate-900 truncate">${escapeHTML(nameVal)}</span>
                     </div>
-                    <span class="text-xs font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-lg border border-coffee-200 shrink-0">${priceLabel}</span>
+                    <span class="text-xs font-semibold text-teal-800 bg-white px-2 py-0.5 rounded-lg border border-teal-200 tabular-nums shrink-0">${priceLabel}</span>
                 </div>
             `;
 
-            // Nếu có nhiều món gần giống từ khóa đang gõ, hiển thị thêm gợi ý chọn nhanh kèm giá
             const otherMatches = matchedItems.filter(i => i.name.toLowerCase() !== keyword).slice(0, 4);
             if (otherMatches.length > 0) {
                 html += `<div class="flex flex-wrap gap-1.5 mt-1.5">` +
                     otherMatches.map(item => `
                         <button type="button" onclick="selectMenuItem('${escapeHTML(item.name)}', ${item.price})"
-                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-coffee-500 text-xs text-slate-700 shadow-2xs transition-all">
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-teal-600 text-xs text-slate-700 transition-all cursor-pointer">
                             <span class="font-medium">${escapeHTML(item.name)}</span>
-                            <span class="font-bold text-coffee-700">${formatNumber(item.price)}đ</span>
+                            <span class="font-semibold text-teal-700 tabular-nums">${formatNumber(item.price)}đ</span>
                         </button>
                     `).join('') +
                 `</div>`;
@@ -719,7 +734,6 @@
         let taxProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_TAX_PROFILE) || '{}');
         let recordIdToDelete = null;
 
-        // Khởi tạo ngày & tháng mặc định
         function initDefaults() {
             const now = new Date();
             const yyyy = now.getFullYear();
@@ -729,7 +743,6 @@
             document.getElementById('filter-month').value = `${yyyy}-${mm}`;
             document.getElementById('input-date').value = `${yyyy}-${mm}-${dd}`;
 
-            // Nạp thông tin hộ kinh doanh
             if (taxProfile.businessName) document.getElementById('tax-business-name').value = taxProfile.businessName;
             if (taxProfile.mst) document.getElementById('tax-mst').value = taxProfile.mst;
             if (taxProfile.industry) document.getElementById('tax-industry').value = taxProfile.industry;
@@ -737,7 +750,6 @@
             if (taxProfile.owner) document.getElementById('tax-owner').value = taxProfile.owner;
         }
 
-        // Chuyển đổi Tab
         function switchTab(tabName) {
             const viewSales = document.getElementById('view-sales');
             const viewMenuMgr = document.getElementById('view-menu-mgr');
@@ -747,22 +759,21 @@
             const btnTax = document.getElementById('tab-btn-tax-info');
 
             [viewSales, viewMenuMgr, viewTax].forEach(el => el && el.classList.add('hidden'));
-            [btnSales, btnMenuMgr, btnTax].forEach(el => el && el.classList.remove('tab-active'));
+            [btnSales, btnMenuMgr, btnTax].forEach(el => el && el.classList.remove('tab-btn-active'));
 
             if (tabName === 'sales') {
                 viewSales.classList.remove('hidden');
-                btnSales.classList.add('tab-active');
+                btnSales.classList.add('tab-btn-active');
             } else if (tabName === 'menu-mgr') {
                 viewMenuMgr.classList.remove('hidden');
-                btnMenuMgr.classList.add('tab-active');
+                btnMenuMgr.classList.add('tab-btn-active');
                 renderMenuManager();
             } else {
                 viewTax.classList.remove('hidden');
-                btnTax.classList.add('tab-active');
+                btnTax.classList.add('tab-btn-active');
             }
         }
 
-        // Định dạng tiền tệ VNĐ
         function formatVND(amount) {
             return new Intl.NumberFormat('vi-VN').format(amount || 0) + ' ₫';
         }
@@ -775,7 +786,6 @@
             return parseInt(String(str).replace(/\D/g, ''), 10) || 0;
         }
 
-        // Xử lý nhập đơn giá tự động thêm dấu chấm
         function handlePriceInput(input) {
             const raw = parseRawNumber(input.value);
             input.value = raw > 0 ? formatNumber(raw) : '';
@@ -807,18 +817,14 @@
             if (!changeEl) return;
             if (cash <= 0) {
                 changeEl.textContent = '0 ₫';
-                changeEl.className = 'text-emerald-700';
+                changeEl.className = 'text-teal-700 tabular-nums';
             } else if (cash < total) {
                 changeEl.textContent = 'Thiếu ' + formatVND(total - cash);
-                changeEl.className = 'text-rose-600';
+                changeEl.className = 'text-rose-600 tabular-nums';
             } else {
                 changeEl.textContent = formatVND(cash - total);
-                changeEl.className = 'text-emerald-700';
+                changeEl.className = 'text-teal-700 tabular-nums';
             }
-        }
-
-        function setQuickItem(name) {
-            document.getElementById('input-item-name').value = name;
         }
 
         function getSelectedPaymentMethod() {
@@ -846,7 +852,7 @@
             }
         }
 
-        // --- 1. GIỎ HÀNG NHIỀU MÓN (ORDER THEO BÀN) ---
+        // --- GIỎ HÀNG NHIỀU MÓN ---
         let orderCart = [];
 
         function addToOrderCart() {
@@ -904,13 +910,13 @@
             if (!changeEl) return;
             if (cash <= 0) {
                 changeEl.textContent = '0 ₫';
-                changeEl.className = 'text-emerald-700';
+                changeEl.className = 'text-teal-700 tabular-nums';
             } else if (cash < total) {
                 changeEl.textContent = 'Thiếu ' + formatVND(total - cash);
-                changeEl.className = 'text-rose-600';
+                changeEl.className = 'text-rose-600 tabular-nums';
             } else {
                 changeEl.textContent = formatVND(cash - total);
-                changeEl.className = 'text-emerald-700';
+                changeEl.className = 'text-teal-700 tabular-nums';
             }
         }
 
@@ -935,12 +941,12 @@
             listEl.innerHTML = orderCart.map(item => `
                 <div class="py-2 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <span class="font-semibold text-slate-800">${escapeHTML(item.itemName)}</span>
-                        <span class="text-slate-500 ml-1">× ${item.qty} (${formatNumber(item.price)}đ)</span>
+                        <span class="font-medium text-slate-800">${escapeHTML(item.itemName)}</span>
+                        <span class="text-slate-400 ml-1 tabular-nums">× ${item.qty} (${formatNumber(item.price)}đ)</span>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <span class="font-bold text-coffee-800">${formatNumber(item.total)} ₫</span>
-                        <button type="button" onclick="removeFromOrderCart('${item.id}')" class="text-rose-500 hover:text-rose-700 font-bold px-1">×</button>
+                        <span class="font-semibold text-slate-900 tabular-nums">${formatNumber(item.total)} ₫</span>
+                        <button type="button" onclick="removeFromOrderCart('${item.id}')" class="text-slate-400 hover:text-rose-600 font-semibold px-1 cursor-pointer">×</button>
                     </div>
                 </div>
             `).join('');
@@ -981,10 +987,10 @@
             clearOrderCart();
             resetForm();
             renderRecords();
-            showToast(`Đã ghi sổ thành công đơn hàng gồm ${savedCount} món!`);
+            showToast(`Đã ghi sổ đơn hàng gồm ${savedCount} món!`);
         }
 
-        // --- 4. QUẢN LÝ MENU (THÊM / SỬA GIÁ / ẨN MÓN) ---
+        // --- QUẢN LÝ MENU ---
         function renderMenuManager() {
             const catSelect = document.getElementById('new-menu-category');
             const listContainer = document.getElementById('menu-manager-list');
@@ -995,19 +1001,22 @@
             ).join('');
 
             listContainer.innerHTML = CAFE_MENU_DATA.map((cat, cIdx) => `
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
-                    <h3 class="text-sm font-bold text-coffee-800 border-b border-slate-100 pb-2">${escapeHTML(cat.category)} (${cat.items.length})</h3>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-700">${escapeHTML(cat.category)}</h3>
+                        <span class="text-[11px] text-slate-400">${cat.items.length} món</span>
+                    </div>
                     <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto pr-1">
                         ${cat.items.map((item, iIdx) => `
-                            <div class="py-2 flex items-center justify-between gap-2 ${item.hidden ? 'opacity-50' : ''}">
+                            <div class="py-2 flex items-center justify-between gap-2 ${item.hidden ? 'opacity-45' : ''}">
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(item.name)}</p>
-                                    <p class="text-[11px] text-coffee-700 font-bold">${formatVND(item.price)} ${item.hidden ? '(Đang ẩn)' : ''}</p>
+                                    <p class="text-xs font-medium text-slate-800 truncate">${escapeHTML(item.name)}</p>
+                                    <p class="text-[11px] text-teal-700 font-semibold tabular-nums">${formatVND(item.price)} ${item.hidden ? '(Đang ẩn)' : ''}</p>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" onclick="editMenuItemPrice(${cIdx}, ${iIdx})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-coffee-100 text-[11px] font-semibold text-slate-700">Đổi giá</button>
-                                    <button type="button" onclick="toggleMenuItemVisibility(${cIdx}, ${iIdx})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-[11px] font-semibold text-slate-600">${item.hidden ? 'Hiện' : 'Ẩn'}</button>
-                                    <button type="button" onclick="deleteMenuItem(${cIdx}, ${iIdx})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">Xóa</button>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="editMenuItemPrice(${cIdx}, ${iIdx})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer">Đổi giá</button>
+                                    <button type="button" onclick="toggleMenuItemVisibility(${cIdx}, ${iIdx})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-600 cursor-pointer">${item.hidden ? 'Hiện' : 'Ẩn'}</button>
+                                    <button type="button" onclick="deleteMenuItem(${cIdx}, ${iIdx})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-medium text-rose-600 cursor-pointer">Xóa</button>
                                 </div>
                             </div>
                         `).join('')}
@@ -1069,7 +1078,7 @@
             saveMenuToStorage();
             renderMenuManager();
             renderMenuSelector();
-            showToast(`Đã xóa "${item.name}" khỏi menu`);
+            showToast(`Đã xóa "${item.name}" khỏi thực đơn`);
         }
 
         function resetMenuToDefault() {
@@ -1080,7 +1089,7 @@
             showToast('Đã khôi phục thực đơn gốc ban đầu!');
         }
 
-        // --- 3. SAO LƯU & KHÔI PHỤC DỮ LIỆU JSON ---
+        // --- SAO LƯU & KHÔI PHỤC DỮ LIỆU JSON ---
         function exportBackupJSON() {
             const backupPayload = {
                 exportedAt: new Date().toISOString(),
@@ -1133,7 +1142,6 @@
             reader.readAsText(file);
         }
 
-        // Tính tự động Tổng tiền
         function calculateTotal() {
             const qty = parseInt(document.getElementById('input-qty').value, 10) || 0;
             const price = parseRawNumber(document.getElementById('input-price').value);
@@ -1142,7 +1150,6 @@
             return total;
         }
 
-        // Lưu hoặc Cập nhật bản ghi bán hàng
         function handleSaveRecord(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-record-id').value;
@@ -1184,7 +1191,6 @@
 
             localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
 
-            // Tự động chuyển bộ lọc tháng sang tháng vừa nhập nếu khác
             const recordMonth = date.substring(0, 7);
             document.getElementById('filter-month').value = recordMonth;
 
@@ -1194,8 +1200,8 @@
 
         function resetForm() {
             document.getElementById('edit-record-id').value = '';
-            document.getElementById('form-title').textContent = 'Ghi Nhận Doanh Thu Ngày';
-            document.getElementById('btn-submit').textContent = '+ Lưu Doanh Thu';
+            document.getElementById('form-title').textContent = 'Ghi Nhận Doanh Thu';
+            document.getElementById('btn-submit').innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Lưu vào sổ</span>`;
             document.getElementById('btn-cancel-edit').classList.add('hidden');
             document.getElementById('input-qty').value = '';
             document.getElementById('input-note').value = '';
@@ -1222,7 +1228,7 @@
             renderCustomItemPreview();
 
             document.getElementById('form-title').textContent = 'Sửa Doanh Thu Ngày ' + formatDateVN(rec.date);
-            document.getElementById('btn-submit').textContent = 'Lưu Thay Đổi';
+            document.getElementById('btn-submit').textContent = 'Lưu thay đổi';
             document.getElementById('btn-cancel-edit').classList.remove('hidden');
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1252,14 +1258,12 @@
             closeDeleteModal();
         });
 
-        // Định dạng ngày DD/MM/YYYY
         function formatDateVN(isoDate) {
             if (!isoDate) return '';
             const [y, m, d] = isoDate.split('-');
             return `${d}/${m}/${y}`;
         }
 
-        // Lọc dữ liệu theo tháng đang chọn
         function getFilteredRecords() {
             const selectedMonth = document.getElementById('filter-month').value;
             const keyword = (document.getElementById('search-history').value || '').toLowerCase().trim();
@@ -1277,13 +1281,11 @@
                 .sort((a, b) => b.date.localeCompare(a.date));
         }
 
-        // Render Bảng Lịch Sử & Thống Kê
         function renderRecords() {
             const selectedMonth = document.getElementById('filter-month').value;
             const monthRecords = salesRecords.filter(r => r.date.startsWith(selectedMonth));
             const filtered = getFilteredRecords();
 
-            // Tính tổng tháng
             const totalCups = monthRecords.reduce((sum, r) => sum + Number(r.qty), 0);
             const totalRevenue = monthRecords.reduce((sum, r) => sum + Number(r.total), 0);
             const cashTotal = monthRecords
@@ -1296,7 +1298,7 @@
             const uniqueDays = new Set(monthRecords.map(r => r.date)).size;
 
             document.getElementById('stat-total-cups').textContent = `${formatNumber(totalCups)} ly`;
-            document.getElementById('stat-days-count').textContent = `${uniqueDays} ngày có phát sinh doanh thu`;
+            document.getElementById('stat-days-count').textContent = `${uniqueDays} ngày phát sinh doanh thu`;
             document.getElementById('stat-avg-price').textContent = formatVND(avgPrice);
             document.getElementById('stat-total-revenue').textContent = formatVND(totalRevenue);
             document.getElementById('stat-cash-total').textContent = formatVND(cashTotal);
@@ -1315,29 +1317,29 @@
             tbody.innerHTML = filtered.map(rec => {
                 const payMethod = rec.paymentMethod || 'Tiền mặt';
                 const payBadge = payMethod === 'Chuyển khoản'
-                    ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">Chuyển khoản</span>`
-                    : `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Tiền mặt</span>`;
+                    ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-sky-50 text-sky-700 border border-sky-200/80"><span class="w-1 h-1 rounded-full bg-sky-500"></span>Chuyển khoản</span>`
+                    : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80"><span class="w-1 h-1 rounded-full bg-amber-500"></span>Tiền mặt</span>`;
 
                 return `
                 <tr class="hover:bg-slate-50/80 transition-colors">
-                    <td class="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">${formatDateVN(rec.date)}</td>
+                    <td class="py-3.5 px-4 font-medium text-slate-600 tabular-nums whitespace-nowrap">${formatDateVN(rec.date)}</td>
                     <td class="py-3.5 px-3">
-                        <div class="font-medium text-slate-800">${escapeHTML(rec.itemName)}</div>
+                        <div class="font-medium text-slate-900">${escapeHTML(rec.itemName)}</div>
                         <div class="flex flex-wrap items-center gap-1.5 mt-1">
                             ${payBadge}
                             ${rec.note ? `<span class="text-xs text-slate-400">${escapeHTML(rec.note)}</span>` : ''}
                         </div>
                     </td>
-                    <td class="py-3.5 px-3 text-right font-semibold text-coffee-700 whitespace-nowrap">${formatNumber(rec.qty)}</td>
-                    <td class="py-3.5 px-3 text-right text-slate-600 whitespace-nowrap">${formatNumber(rec.price)}</td>
-                    <td class="py-3.5 px-4 text-right font-bold text-emerald-700 whitespace-nowrap">${formatNumber(rec.total)} ₫</td>
+                    <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums whitespace-nowrap">${formatNumber(rec.qty)}</td>
+                    <td class="py-3.5 px-3 text-right text-slate-500 tabular-nums whitespace-nowrap">${formatNumber(rec.price)}</td>
+                    <td class="py-3.5 px-4 text-right font-semibold text-teal-700 tabular-nums whitespace-nowrap">${formatNumber(rec.total)} ₫</td>
                     <td class="py-3.5 px-3 text-center whitespace-nowrap">
                         <div class="inline-flex items-center gap-1">
-                            <button onclick="editRecord('${rec.id}')" title="Sửa" class="p-1.5 text-slate-400 hover:text-coffee-700 rounded-lg hover:bg-coffee-50">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                            <button onclick="editRecord('${rec.id}')" title="Sửa" class="p-1.5 text-slate-400 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                             </button>
-                            <button onclick="openDeleteModal('${rec.id}')" title="Xóa" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            <button onclick="openDeleteModal('${rec.id}')" title="Xóa" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                             </button>
                         </div>
                     </td>
@@ -1346,7 +1348,6 @@
             }).join('');
         }
 
-        // Lưu thông tin hộ kinh doanh
         function saveTaxProfile(e) {
             e.preventDefault();
             taxProfile = {
@@ -1357,7 +1358,7 @@
                 owner: document.getElementById('tax-owner').value.trim()
             };
             localStorage.setItem(STORAGE_KEY_TAX_PROFILE, JSON.stringify(taxProfile));
-            showToast('Đã lưu thông tin Hộ Kinh Doanh để xuất sổ thuế!');
+            showToast('Đã lưu thông tin Hộ Kinh Doanh!');
         }
 
         // --- XUẤT FILE EXCEL CHUẨN MẪU SỔ CHI TIẾT DOANH THU (MẪU S1-HKD / TT88) ---
@@ -1365,7 +1366,6 @@
             const selectedMonth = document.getElementById('filter-month').value;
             const [year, month] = selectedMonth.split('-');
             
-            // Lấy toàn bộ bản ghi của tháng và sắp xếp tăng dần theo ngày (từ ngày 01 đến cuối tháng)
             let monthRecords = salesRecords
                 .filter(r => r.date.startsWith(selectedMonth))
                 .sort((a, b) => a.date.localeCompare(b.date));
@@ -1375,7 +1375,6 @@
                 return;
             }
 
-            // 2. Tự động gộp các món giống nhau trong cùng ngày nếu người dùng bật tùy chọn
             const shouldGroupByDay = document.getElementById('export-group-by-day')?.checked;
             if (shouldGroupByDay) {
                 const groupedMap = new Map();
@@ -1432,7 +1431,6 @@
             const bIndustry = taxProfile.industry || 'Dịch vụ ăn uống, giải khát (Quán cà phê)';
             const bOwner = taxProfile.owner || '............................';
 
-            // Cấu trúc dữ liệu chuẩn Mẫu số S1-HKD (Ban hành kèm Thông tư 88/2021/TT-BTC)
             const wsData = [
                 [bName, '', '', '', '', '', 'Mẫu số S1-HKD'],
                 [`Địa chỉ: ${bAddress}`, '', '', '', '', '', '(Ban hành kèm theo Thông tư số 88/2021/TT-BTC'],
@@ -1443,7 +1441,6 @@
                 [`Ngành nghề kinh doanh: ${bIndustry}`],
                 ['Đơn vị tính: Đồng Việt Nam (VNĐ)'],
                 [],
-                // Header bảng 2 tầng chuẩn sổ kế toán thuế
                 ['Ngày, tháng ghi sổ', 'Chứng từ', '', 'Diễn giải nội dung nghiệp vụ kinh tế phát sinh', 'Đơn vị tính', 'Số lượng (Ly)', 'Đơn giá (VNĐ)', 'Doanh thu bán hàng hóa, dịch vụ (VNĐ)', 'Ghi chú'],
                 ['', 'Số hiệu', 'Ngày, tháng', '', '', '', '', '', ''],
                 ['A', 'B', 'C', 'D', 'E', '1', '2', '3 = 1 x 2', 'F']
@@ -1477,7 +1474,6 @@
                 ]);
             });
 
-            // Dòng Tổng cộng cuối kỳ
             wsData.push([
                 '',
                 '',
@@ -1490,7 +1486,6 @@
                 ''
             ]);
 
-            // Dòng tạm tính nghĩa vụ thuế tham khảo cho ngành ăn uống (3% GTGT + 1.5% TNCN)
             const vatTax = Math.round(sumRevenue * 0.03);
             const pitTax = Math.round(sumRevenue * 0.015);
             wsData.push([]);
@@ -1499,7 +1494,6 @@
             wsData.push(['', '', '', '- Thuế Thu nhập cá nhân (TNCN - 1.5%):', '', '', '', pitTax, '']);
             wsData.push(['', '', '', '- Tổng tiền thuế phải nộp dự kiến (4.5%):', '', '', '', vatTax + pitTax, '']);
 
-            // Phần chữ ký cuối sổ
             wsData.push([]);
             wsData.push(['', '', '', '', '', '', `Ngày ..... tháng ${month} năm ${year}`]);
             wsData.push(['Người lập biểu', '', '', '', '', '', 'Người đại diện Hộ kinh doanh']);
@@ -1508,43 +1502,39 @@
             wsData.push([]);
             wsData.push(['', '', '', '', '', '', bOwner]);
 
-            // Tạo Workbook & Worksheet bằng SheetJS
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(wsData);
 
-            // Thiết lập độ rộng cột chuẩn đẹp để in A4 ngang
             ws['!cols'] = [
-                { wch: 16 }, // Ngày ghi sổ
-                { wch: 13 }, // Số hiệu CT
-                { wch: 14 }, // Ngày CT
-                { wch: 36 }, // Diễn giải
-                { wch: 10 }, // ĐVT
-                { wch: 14 }, // Số lượng
-                { wch: 16 }, // Đơn giá
-                { wch: 24 }, // Doanh thu
-                { wch: 22 }  // Ghi chú
+                { wch: 16 },
+                { wch: 13 },
+                { wch: 14 },
+                { wch: 36 },
+                { wch: 10 },
+                { wch: 14 },
+                { wch: 16 },
+                { wch: 24 },
+                { wch: 22 }
             ];
 
-            // Gộp ô tiêu đề chuẩn sổ thuế
             ws['!merges'] = [
-                { s: { r: 0, c: 6 }, e: { r: 0, c: 8 } }, // Mẫu số S1-HKD
+                { s: { r: 0, c: 6 }, e: { r: 0, c: 8 } },
                 { s: { r: 1, c: 6 }, e: { r: 1, c: 8 } },
                 { s: { r: 2, c: 6 }, e: { r: 2, c: 8 } },
-                { s: { r: 4, c: 0 }, e: { r: 4, c: 8 } }, // Tiêu đề SỔ CHI TIẾT...
-                { s: { r: 5, c: 0 }, e: { r: 5, c: 8 } }, // Kỳ kê khai
-                { s: { r: 6, c: 0 }, e: { r: 6, c: 8 } }, // Ngành nghề
-                { s: { r: 7, c: 0 }, e: { r: 7, c: 8 } }, // ĐVT
-                { s: { r: 9, c: 0 }, e: { r: 10, c: 0 } }, // Gộp cột Ngày
-                { s: { r: 9, c: 1 }, e: { r: 9, c: 2 } },  // Gộp cột Chứng từ
-                { s: { r: 9, c: 3 }, e: { r: 10, c: 3 } }, // Gộp cột Diễn giải
-                { s: { r: 9, c: 4 }, e: { r: 10, c: 4 } }, // Gộp cột ĐVT
-                { s: { r: 9, c: 5 }, e: { r: 10, c: 5 } }, // Gộp cột Số lượng
-                { s: { r: 9, c: 6 }, e: { r: 10, c: 6 } }, // Gộp cột Đơn giá
-                { s: { r: 9, c: 7 }, e: { r: 10, c: 7 } }, // Gộp cột Doanh thu
-                { s: { r: 9, c: 8 }, e: { r: 10, c: 8 } }  // Gộp cột Ghi chú
+                { s: { r: 4, c: 0 }, e: { r: 4, c: 8 } },
+                { s: { r: 5, c: 0 }, e: { r: 5, c: 8 } },
+                { s: { r: 6, c: 0 }, e: { r: 6, c: 8 } },
+                { s: { r: 7, c: 0 }, e: { r: 7, c: 8 } },
+                { s: { r: 9, c: 0 }, e: { r: 10, c: 0 } },
+                { s: { r: 9, c: 1 }, e: { r: 9, c: 2 } },
+                { s: { r: 9, c: 3 }, e: { r: 10, c: 3 } },
+                { s: { r: 9, c: 4 }, e: { r: 10, c: 4 } },
+                { s: { r: 9, c: 5 }, e: { r: 10, c: 5 } },
+                { s: { r: 9, c: 6 }, e: { r: 10, c: 6 } },
+                { s: { r: 9, c: 7 }, e: { r: 10, c: 7 } },
+                { s: { r: 9, c: 8 }, e: { r: 10, c: 8 } }
             ];
 
-            // Định dạng số có dấu phẩy hàng nghìn cho các ô số liệu
             const range = XLSX.utils.decode_range(ws['!ref']);
             for (let R = 12; R <= range.e.r; ++R) {
                 [5, 6, 7].forEach(C => {
@@ -1572,23 +1562,25 @@
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             const bgColor = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
-            toast.className = `${bgColor} text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300`;
+            toast.className = `${bgColor} text-white text-xs font-medium px-4 py-3 rounded-xl border border-white/10 flex items-center gap-2 transition-all duration-300`;
             toast.innerHTML = `<span>${message}</span>`;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 2800);
         }
 
-        // Lắng nghe thay đổi tháng
         document.getElementById('filter-month').addEventListener('change', renderRecords);
 
-        // Khởi chạy
         initDefaults();
         renderMenuSelector();
         renderCustomItemPreview();
         renderRecords();
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
     </script>
 </body>
 </html>
