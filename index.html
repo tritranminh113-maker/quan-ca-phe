@@ -106,6 +106,9 @@
                 <button id="tab-btn-sales" onclick="switchTab('sales')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 tab-btn-active whitespace-nowrap transition-all cursor-pointer">
                     Bán hàng & Lịch sử
                 </button>
+                <button id="tab-btn-report" onclick="switchTab('report')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all cursor-pointer">
+                    Báo cáo tháng
+                </button>
                 <button id="tab-btn-menu-mgr" onclick="switchTab('menu-mgr')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all cursor-pointer">
                     Thực đơn
                 </button>
@@ -157,14 +160,14 @@
                                 <span id="pill-year" class="text-[8px] text-slate-400 mt-0.5 tabular-nums">----</span>
                                 <input type="date" id="input-date" required onchange="updateDatePillDisplay()" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
                             </label>
-                            <!-- 2 ô tròn nhỏ gọn hiển thị Tổng SL & Tổng Doanh Thu kỳ ngay góc -->
-                            <div id="stat-days-count" title="Tổng sản lượng trong tháng" class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200/90 flex flex-col items-center justify-center leading-none shrink-0">
-                                <span id="stat-total-cups" class="text-[11px] font-bold text-slate-900 tabular-nums">0</span>
-                                <span class="text-[9px] text-slate-500 mt-0.5">ly</span>
+                            <!-- 2 ô tròn nhỏ gọn hiển thị Số ly & Doanh thu HÔM NAY ngay góc -->
+                            <div id="stat-days-count" title="Sản lượng hôm nay" class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200/90 flex flex-col items-center justify-center leading-none shrink-0">
+                                <span id="stat-today-cups" class="text-[11px] font-bold text-slate-900 tabular-nums">0</span>
+                                <span class="text-[8px] text-slate-500 mt-0.5">ly nay</span>
                             </div>
-                            <div id="stat-revenue-pill" title="Tổng doanh thu trong tháng" class="w-12 h-12 rounded-full bg-slate-900 text-white flex flex-col items-center justify-center leading-none shrink-0 px-1">
-                                <span id="stat-total-revenue" class="text-[10px] font-bold text-teal-300 tabular-nums truncate max-w-full">0đ</span>
-                                <span class="text-[8px] text-slate-400 mt-0.5">doanh thu</span>
+                            <div id="stat-revenue-pill" title="Doanh thu hôm nay" class="w-12 h-12 rounded-full bg-slate-900 text-white flex flex-col items-center justify-center leading-none shrink-0 px-1">
+                                <span id="stat-today-revenue" class="text-[10px] font-bold text-teal-300 tabular-nums truncate max-w-full">0đ</span>
+                                <span class="text-[8px] text-slate-400 mt-0.5">hôm nay</span>
                             </div>
                             <button id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 ml-1 cursor-pointer">
                                 Hủy
@@ -368,11 +371,84 @@
                         <p id="empty-state-title" class="text-xs font-medium text-slate-600">Chưa có đơn bán hàng nào trong ngày này</p>
                         <p class="text-[11px] text-slate-400 mt-1">Chọn ngày khác ở thanh phía trên hoặc lưu đơn mới ở khung bên trái.</p>
                     </div>
+
+                    <!-- Dải tổng kết cả tháng (Từ ngày 01 đến ngày cuối tháng) đặt gọn ở chân bảng -->
+                    <div class="mt-auto px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span id="month-summary-label" class="text-xs font-semibold text-slate-800">Tổng tháng (01 - cuối tháng)</span>
+                            <span id="month-summary-cups" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 tabular-nums">0 ly</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="month-summary-cash" class="text-[11px] font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80 tabular-nums">TM: 0đ</span>
+                            <span id="month-summary-transfer" class="text-[11px] font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200/80 tabular-nums">CK: 0đ</span>
+                            <span id="month-summary-revenue" class="text-sm font-bold text-teal-800 tabular-nums">0 ₫</span>
+                        </div>
+                    </div>
                 </section>
             </div>
         </div>
 
-        <!-- TAB 2: QUẢN LÝ THỰC ĐƠN -->
+        <!-- TAB 2: BÁO CÁO THÁNG (DOANH THU TỪNG NGÀY TỪ MÙNG 1 ĐẾN CUỐI THÁNG) -->
+        <div id="view-report" class="hidden space-y-5">
+            <!-- Dải tóm tắt nhanh cả tháng -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 id="report-month-title" class="text-base font-semibold text-slate-900">Báo Cáo Tổng Hợp Tháng</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Tổng kết doanh thu từng ngày từ ngày 01 đến ngày cuối cùng của tháng</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[10px] text-slate-500">Tổng sản lượng</span>
+                        <span id="report-total-cups" class="text-sm font-bold text-slate-900 tabular-nums">0 ly</span>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                        <span class="block text-[10px] text-amber-800">Tiền mặt tháng</span>
+                        <span id="report-total-cash" class="text-sm font-bold text-amber-900 tabular-nums">0 ₫</span>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-xl bg-sky-50/70 border border-sky-200/80">
+                        <span class="block text-[10px] text-sky-800">Chuyển khoản tháng</span>
+                        <span id="report-total-transfer" class="text-sm font-bold text-sky-900 tabular-nums">0 ₫</span>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-xl bg-teal-50/70 border border-teal-200/80">
+                        <span class="block text-[10px] text-teal-700">Tổng doanh thu tháng</span>
+                        <span id="report-total-revenue" class="text-sm font-bold text-teal-800 tabular-nums">0 ₫</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bảng doanh thu từng ngày mở rộng toàn chiều ngang -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-900">Doanh Thu Từng Ngày Trong Tháng</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Chạm vào một ngày bất kỳ để mở xem chi tiết các món bán ra của ngày đó</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/90">
+                            <input type="checkbox" id="report-only-active-days" onchange="renderMonthlyReport()" class="rounded border-slate-300 text-teal-700 focus:ring-teal-600">
+                            <span>Chỉ hiện ngày có bán hàng</span>
+                        </label>
+                        <span id="report-active-days-badge" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700 tabular-nums">0 ngày bán</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto max-h-[560px] overflow-y-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            <tr>
+                                <th class="py-3 px-4">Ngày</th>
+                                <th class="py-3 px-3 text-right">Số ly</th>
+                                <th class="py-3 px-3 text-right">Tiền mặt</th>
+                                <th class="py-3 px-3 text-right">Chuyển khoản</th>
+                                <th class="py-3 px-4 text-right">Tổng doanh thu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-daily-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 3: QUẢN LÝ THỰC ĐƠN -->
         <div id="view-menu-mgr" class="hidden space-y-6">
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
@@ -409,8 +485,47 @@
             <div id="menu-manager-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- TAB 3: THÔNG TIN HỘ KINH DOANH & SAO LƯU DỮ LIỆU -->
-        <div id="view-tax-info" class="hidden max-w-2xl mx-auto space-y-6">
+        <!-- TAB 4: THÔNG TIN HỘ KINH DOANH & SAO LƯU DỮ LIỆU -->
+        <div id="view-tax-info" class="hidden max-w-2xl mx-auto space-y-5">
+            <!-- Thẻ tóm tắt doanh thu & ước tính thuế theo THÁNG và theo QUÝ (Quý I - IV) -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 id="tax-summary-heading" class="text-sm font-semibold text-slate-900">Tóm Tắt Doanh Thu & Ước Tính Thuế</h2>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Tính theo tỷ lệ ngành dịch vụ ăn uống (Thông tư 40/2021/TT-BTC)</p>
+                    </div>
+                    <span id="tax-summary-cups-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-700 tabular-nums">0 ly</span>
+                </div>
+
+                <!-- Bộ chọn nhanh Tháng đang xem hoặc Quý I / II / III / IV -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="tax-period-month" onclick="selectTaxPeriod('month')" class="px-3 py-1.5 rounded-xl border border-slate-900 bg-slate-900 text-white text-xs font-medium cursor-pointer transition-all">Tháng đang chọn</button>
+                    <button type="button" id="tax-period-Q1" onclick="selectTaxPeriod('Q1')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium cursor-pointer transition-all">Quý I (T1–T3)</button>
+                    <button type="button" id="tax-period-Q2" onclick="selectTaxPeriod('Q2')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium cursor-pointer transition-all">Quý II (T4–T6)</button>
+                    <button type="button" id="tax-period-Q3" onclick="selectTaxPeriod('Q3')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium cursor-pointer transition-all">Quý III (T7–T9)</button>
+                    <button type="button" id="tax-period-Q4" onclick="selectTaxPeriod('Q4')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium cursor-pointer transition-all">Quý IV (T10–T12)</button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200/80">
+                        <span id="tax-summary-rev-label" class="block text-[11px] text-teal-800">Doanh thu kỳ</span>
+                        <span id="tax-summary-revenue" class="text-sm font-bold text-teal-900 tabular-nums mt-0.5 block">0 ₫</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[11px] text-slate-500">Thuế GTGT (3%)</span>
+                        <span id="tax-summary-vat" class="text-sm font-semibold text-slate-900 tabular-nums mt-0.5 block">0 ₫</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[11px] text-slate-500">Thuế TNCN (1.5%)</span>
+                        <span id="tax-summary-pit" class="text-sm font-semibold text-slate-900 tabular-nums mt-0.5 block">0 ₫</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200">
+                        <span class="block text-[11px] font-medium text-amber-900">Tổng thuế (4.5%)</span>
+                        <span id="tax-summary-total" class="text-sm font-bold text-amber-900 tabular-nums mt-0.5 block">0 ₫</span>
+                    </div>
+                </div>
+            </div>
+
             <div class="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-5">
                 <div class="border-b border-slate-100 pb-4">
                     <h2 class="text-base font-semibold text-slate-900">Thông Tin Hộ Kinh Doanh (Khai Thuế)</h2>
@@ -983,18 +1098,25 @@
 
         function switchTab(tabName) {
             const viewSales = document.getElementById('view-sales');
+            const viewReport = document.getElementById('view-report');
             const viewMenuMgr = document.getElementById('view-menu-mgr');
             const viewTax = document.getElementById('view-tax-info');
+
             const btnSales = document.getElementById('tab-btn-sales');
+            const btnReport = document.getElementById('tab-btn-report');
             const btnMenuMgr = document.getElementById('tab-btn-menu-mgr');
             const btnTax = document.getElementById('tab-btn-tax-info');
 
-            [viewSales, viewMenuMgr, viewTax].forEach(el => el && el.classList.add('hidden'));
-            [btnSales, btnMenuMgr, btnTax].forEach(el => el && el.classList.remove('tab-btn-active'));
+            [viewSales, viewReport, viewMenuMgr, viewTax].forEach(el => el && el.classList.add('hidden'));
+            [btnSales, btnReport, btnMenuMgr, btnTax].forEach(el => el && el.classList.remove('tab-btn-active'));
 
             if (tabName === 'sales') {
                 viewSales.classList.remove('hidden');
                 btnSales.classList.add('tab-btn-active');
+            } else if (tabName === 'report') {
+                viewReport.classList.remove('hidden');
+                btnReport.classList.add('tab-btn-active');
+                renderMonthlyReport();
             } else if (tabName === 'menu-mgr') {
                 viewMenuMgr.classList.remove('hidden');
                 btnMenuMgr.classList.add('tab-btn-active');
@@ -1002,6 +1124,7 @@
             } else {
                 viewTax.classList.remove('hidden');
                 btnTax.classList.add('tab-btn-active');
+                renderTaxSummaryCard();
             }
         }
 
@@ -1524,6 +1647,7 @@
             resetForm();
             renderRecords();
         }
+
         function onHistoryDateChange() {
             const histDate = document.getElementById('history-date-filter')?.value;
             if (!histDate) return;
@@ -1601,12 +1725,174 @@
                 });
         }
 
+        // --- TAB BÁO CÁO THÁNG (BỎ TOP 5, MỞ RỘNG TOÀN CHIỀU NGANG + LỌC NGÀY CÓ BÁN HÀNG) ---
+        function renderMonthlyReport() {
+            const selectedMonth = document.getElementById('filter-month').value;
+            if (!selectedMonth) return;
+            const [yStr, mStr] = selectedMonth.split('-');
+            const lastDayOfMonth = new Date(Number(yStr), Number(mStr), 0).getDate();
+
+            const monthRecords = salesRecords.filter(r => r.date.startsWith(selectedMonth));
+            const totalCups = monthRecords.reduce((s, r) => s + Number(r.qty), 0);
+            const totalRevenue = monthRecords.reduce((s, r) => s + Number(r.total), 0);
+            const totalCash = monthRecords
+                .filter(r => (r.paymentMethod || 'Tiền mặt') === 'Tiền mặt')
+                .reduce((s, r) => s + Number(r.total), 0);
+            const totalTransfer = monthRecords
+                .filter(r => r.paymentMethod === 'Chuyển khoản')
+                .reduce((s, r) => s + Number(r.total), 0);
+
+            const titleEl = document.getElementById('report-month-title');
+            if (titleEl) titleEl.textContent = `Báo Cáo Tổng Hợp Tháng ${mStr}/${yStr} (01/${mStr} – ${String(lastDayOfMonth).padStart(2, '0')}/${mStr})`;
+            const cupsEl = document.getElementById('report-total-cups');
+            if (cupsEl) cupsEl.textContent = `${formatNumber(totalCups)} ly`;
+            const cashEl = document.getElementById('report-total-cash');
+            if (cashEl) cashEl.textContent = formatVND(totalCash);
+            const transEl = document.getElementById('report-total-transfer');
+            if (transEl) transEl.textContent = formatVND(totalTransfer);
+            const revEl = document.getElementById('report-total-revenue');
+            if (revEl) revEl.textContent = formatVND(totalRevenue);
+
+            const dailyMap = new Map();
+            monthRecords.forEach(r => {
+                if (!dailyMap.has(r.date)) {
+                    dailyMap.set(r.date, { cups: 0, cash: 0, transfer: 0, revenue: 0 });
+                }
+                const d = dailyMap.get(r.date);
+                const amt = Number(r.total);
+                d.cups += Number(r.qty);
+                d.revenue += amt;
+                if (r.paymentMethod === 'Chuyển khoản') d.transfer += amt;
+                else d.cash += amt;
+            });
+
+            const activeDaysCount = dailyMap.size;
+            const badgeEl = document.getElementById('report-active-days-badge');
+            if (badgeEl) badgeEl.textContent = `${activeDaysCount}/${lastDayOfMonth} ngày có đơn`;
+
+            const onlyActive = document.getElementById('report-only-active-days')?.checked;
+            const tbody = document.getElementById('report-daily-tbody');
+            if (tbody) {
+                let rowsHtml = '';
+                for (let day = 1; day <= lastDayOfMonth; day++) {
+                    const dd = String(day).padStart(2, '0');
+                    const isoDate = `${selectedMonth}-${dd}`;
+                    const info = dailyMap.get(isoDate);
+                    if (onlyActive && !info) continue;
+
+                    if (info) {
+                        rowsHtml += `
+                        <tr onclick="jumpToDayFromReport('${isoDate}')" class="hover:bg-teal-50/50 transition-colors cursor-pointer">
+                            <td class="py-2.5 px-4 font-semibold text-slate-900 tabular-nums">${dd}/${mStr}/${yStr}</td>
+                            <td class="py-2.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${formatNumber(info.cups)} ly</td>
+                            <td class="py-2.5 px-3 text-right text-amber-800 tabular-nums">${formatNumber(info.cash)} ₫</td>
+                            <td class="py-2.5 px-3 text-right text-sky-700 tabular-nums">${formatNumber(info.transfer)} ₫</td>
+                            <td class="py-2.5 px-4 text-right font-bold text-teal-700 tabular-nums">${formatNumber(info.revenue)} ₫</td>
+                        </tr>
+                        `;
+                    } else {
+                        rowsHtml += `
+                        <tr class="text-slate-400">
+                            <td class="py-2 px-4 tabular-nums">${dd}/${mStr}/${yStr}</td>
+                            <td class="py-2 px-3 text-right tabular-nums">0</td>
+                            <td class="py-2 px-3 text-right tabular-nums">—</td>
+                            <td class="py-2 px-3 text-right tabular-nums">—</td>
+                            <td class="py-2 px-4 text-right tabular-nums">0 ₫</td>
+                        </tr>
+                        `;
+                    }
+                }
+
+                if (!rowsHtml) {
+                    rowsHtml = `<tr><td colspan="5" class="py-10 text-center text-xs text-slate-400">Chưa có ngày nào phát sinh đơn hàng trong tháng ${mStr}/${yStr}.</td></tr>`;
+                }
+                tbody.innerHTML = rowsHtml;
+            }
+        }
+
+        function jumpToDayFromReport(isoDate) {
+            const histEl = document.getElementById('history-date-filter');
+            if (histEl) histEl.value = isoDate;
+            switchTab('sales');
+            renderRecords();
+        }
+
+        // --- TỔNG HỢP DOANH THU & THUẾ THEO THÁNG HOẶC QUÝ (I - IV) ---
+        let activeTaxPeriod = 'month';
+
+        function selectTaxPeriod(period) {
+            activeTaxPeriod = period;
+            ['month', 'Q1', 'Q2', 'Q3', 'Q4'].forEach(p => {
+                const btn = document.getElementById(`tax-period-${p}`);
+                if (!btn) return;
+                if (p === period) {
+                    btn.className = 'px-3 py-1.5 rounded-xl border border-slate-900 bg-slate-900 text-white text-xs font-medium cursor-pointer transition-all';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium cursor-pointer transition-all';
+                }
+            });
+            renderTaxSummaryCard();
+        }
+
+        function renderTaxSummaryCard() {
+            const selectedMonth = document.getElementById('filter-month').value;
+            if (!selectedMonth) return;
+            const [yStr, mStr] = selectedMonth.split('-');
+
+            let periodRecords = [];
+            let headingText = '';
+            let revLabelText = '';
+
+            if (activeTaxPeriod === 'month') {
+                periodRecords = salesRecords.filter(r => r.date.startsWith(selectedMonth));
+                headingText = `Tóm Tắt Doanh Thu & Ước Tính Thuế Tháng ${mStr}/${yStr}`;
+                revLabelText = `Doanh thu T${mStr}/${yStr}`;
+            } else {
+                const quarterMonths = {
+                    Q1: ['01', '02', '03'],
+                    Q2: ['04', '05', '06'],
+                    Q3: ['07', '08', '09'],
+                    Q4: ['10', '11', '12']
+                }[activeTaxPeriod] || ['01', '02', '03'];
+                const quarterLabels = { Q1: 'Quý I', Q2: 'Quý II', Q3: 'Quý III', Q4: 'Quý IV' };
+
+                periodRecords = salesRecords.filter(r => {
+                    if (!r.date.startsWith(`${yStr}-`)) return false;
+                    const mm = r.date.substring(5, 7);
+                    return quarterMonths.includes(mm);
+                });
+                headingText = `Tóm Tắt Doanh Thu & Thuế ${quarterLabels[activeTaxPeriod]} Năm ${yStr}`;
+                revLabelText = `Doanh thu ${quarterLabels[activeTaxPeriod]}`;
+            }
+
+            const totalCups = periodRecords.reduce((s, r) => s + Number(r.qty), 0);
+            const totalRevenue = periodRecords.reduce((s, r) => s + Number(r.total), 0);
+            const vat = Math.round(totalRevenue * 0.03);
+            const pit = Math.round(totalRevenue * 0.015);
+
+            const headEl = document.getElementById('tax-summary-heading');
+            if (headEl) headEl.textContent = headingText;
+            const revLabelEl = document.getElementById('tax-summary-rev-label');
+            if (revLabelEl) revLabelEl.textContent = revLabelText;
+            const cupsEl = document.getElementById('tax-summary-cups-badge');
+            if (cupsEl) cupsEl.textContent = `${formatNumber(totalCups)} ly`;
+            const revEl = document.getElementById('tax-summary-revenue');
+            if (revEl) revEl.textContent = formatVND(totalRevenue);
+            const vatEl = document.getElementById('tax-summary-vat');
+            if (vatEl) vatEl.textContent = formatVND(vat);
+            const pitEl = document.getElementById('tax-summary-pit');
+            if (pitEl) pitEl.textContent = formatVND(pit);
+            const totEl = document.getElementById('tax-summary-total');
+            if (totEl) totEl.textContent = formatVND(vat + pit);
+        }
+
         function renderRecords() {
             const selectedMonth = document.getElementById('filter-month').value;
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
             const histEl = document.getElementById('history-date-filter');
             if (histEl && (!histEl.value || !histEl.value.startsWith(selectedMonth))) {
-                const now = new Date();
-                const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
                 if (todayStr.startsWith(selectedMonth)) {
                     histEl.value = todayStr;
                 } else {
@@ -1621,6 +1907,30 @@
             const activeDate = histEl ? histEl.value : document.getElementById('input-date').value;
             updateQuickDaysDropdown(selectedMonth, activeDate);
 
+            // 1. Tính số lượng & doanh thu HÔM NAY cho 2 ô tròn trên khung nhập
+            const todayRecords = salesRecords.filter(r => r.date === todayStr);
+            const todayCups = todayRecords.reduce((sum, r) => sum + Number(r.qty), 0);
+            const todayRevenue = todayRecords.reduce((sum, r) => sum + Number(r.total), 0);
+            const todayCash = todayRecords
+                .filter(r => (r.paymentMethod || 'Tiền mặt') === 'Tiền mặt')
+                .reduce((sum, r) => sum + Number(r.total), 0);
+            const todayTransfer = todayRecords
+                .filter(r => r.paymentMethod === 'Chuyển khoản')
+                .reduce((sum, r) => sum + Number(r.total), 0);
+
+            const shortTodayRev = todayRevenue >= 1000000
+                ? `${(todayRevenue / 1000000).toFixed(todayRevenue % 1000000 === 0 ? 0 : 1)}tr`
+                : (todayRevenue >= 1000 ? `${Math.round(todayRevenue / 1000)}k` : `${todayRevenue}đ`);
+
+            document.getElementById('stat-today-cups').textContent = formatNumber(todayCups);
+            document.getElementById('stat-days-count').title = `Sản lượng hôm nay (${formatDateVN(todayStr)}): ${formatNumber(todayCups)} ly`;
+            document.getElementById('stat-today-revenue').textContent = shortTodayRev;
+            const revPill = document.getElementById('stat-revenue-pill');
+            if (revPill) {
+                revPill.title = `Doanh thu hôm nay (${formatDateVN(todayStr)}): ${formatVND(todayRevenue)} (Tiền mặt: ${formatVND(todayCash)} • Chuyển khoản: ${formatVND(todayTransfer)})`;
+            }
+
+            // 2. Tính tổng kết CẢ THÁNG (từ ngày 01 đến ngày cuối cùng của tháng đang chọn)
             const monthRecords = salesRecords.filter(r => r.date.startsWith(selectedMonth));
             const filtered = getFilteredRecords();
 
@@ -1632,18 +1942,26 @@
             const transferTotal = monthRecords
                 .filter(r => r.paymentMethod === 'Chuyển khoản')
                 .reduce((sum, r) => sum + Number(r.total), 0);
-            const uniqueDays = new Set(monthRecords.map(r => r.date)).size;
 
-            const shortRev = totalRevenue >= 1000000
-                ? `${(totalRevenue / 1000000).toFixed(totalRevenue % 1000000 === 0 ? 0 : 1)}tr`
-                : (totalRevenue >= 1000 ? `${Math.round(totalRevenue / 1000)}k` : `${totalRevenue}đ`);
+            const [yStr, mStr] = selectedMonth.split('-');
+            const lastDayOfMonth = new Date(Number(yStr), Number(mStr), 0).getDate();
+            const mLabelEl = document.getElementById('month-summary-label');
+            const mCupsEl = document.getElementById('month-summary-cups');
+            const mCashEl = document.getElementById('month-summary-cash');
+            const mTransEl = document.getElementById('month-summary-transfer');
+            const mRevEl = document.getElementById('month-summary-revenue');
 
-            document.getElementById('stat-total-cups').textContent = formatNumber(totalCups);
-            document.getElementById('stat-days-count').title = `Tổng sản lượng tháng: ${formatNumber(totalCups)} ly (${uniqueDays} ngày phát sinh)`;
-            document.getElementById('stat-total-revenue').textContent = shortRev;
-            const revPill = document.getElementById('stat-revenue-pill');
-            if (revPill) {
-                revPill.title = `Doanh thu tháng: ${formatVND(totalRevenue)} (Tiền mặt: ${formatVND(cashTotal)} • Chuyển khoản: ${formatVND(transferTotal)})`;
+            if (mLabelEl) mLabelEl.textContent = `Tổng tháng ${mStr}/${yStr} (01/${mStr} – ${String(lastDayOfMonth).padStart(2, '0')}/${mStr})`;
+            if (mCupsEl) mCupsEl.textContent = `${formatNumber(totalCups)} ly`;
+            if (mCashEl) mCashEl.textContent = `TM: ${formatNumber(cashTotal)}đ`;
+            if (mTransEl) mTransEl.textContent = `CK: ${formatNumber(transferTotal)}đ`;
+            if (mRevEl) mRevEl.textContent = formatVND(totalRevenue);
+
+            if (!document.getElementById('view-report')?.classList.contains('hidden')) {
+                renderMonthlyReport();
+            }
+            if (!document.getElementById('view-tax-info')?.classList.contains('hidden')) {
+                renderTaxSummaryCard();
             }
 
             const tbody = document.getElementById('records-table-body');
