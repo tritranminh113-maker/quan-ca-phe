@@ -151,6 +151,12 @@
                     <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                         <h2 id="form-title" class="text-sm font-semibold text-slate-900">Ghi Nhận Doanh Thu</h2>
                         <div class="flex items-center gap-1.5">
+                            <!-- Ô tròn chọn Ngày ghi sổ nhỏ gọn cùng hàng -->
+                            <label id="date-pill-label" title="Chạm để đổi ngày ghi sổ" class="relative w-12 h-12 rounded-full bg-white border border-slate-200 hover:border-teal-600 flex flex-col items-center justify-center leading-none shrink-0 cursor-pointer transition-colors overflow-hidden">
+                                <span id="pill-day-month" class="text-[11px] font-bold text-slate-900 tabular-nums">--/--</span>
+                                <span id="pill-year" class="text-[8px] text-slate-400 mt-0.5 tabular-nums">----</span>
+                                <input type="date" id="input-date" required onchange="updateDatePillDisplay()" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                            </label>
                             <!-- 2 ô tròn nhỏ gọn hiển thị Tổng SL & Tổng Doanh Thu kỳ ngay góc -->
                             <div id="stat-days-count" title="Tổng sản lượng trong tháng" class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200/90 flex flex-col items-center justify-center leading-none shrink-0">
                                 <span id="stat-total-cups" class="text-[11px] font-bold text-slate-900 tabular-nums">0</span>
@@ -167,51 +173,16 @@
                     </div>
 
                     <form id="sales-form" onsubmit="handleSaveRecord(event)" class="space-y-3.5">
-
-                <!-- CỘT TRÁI: FORM GHI NHẬN ĐƠN BÁN HÀNG -->
-                <section class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <h2 id="form-title" class="text-sm font-semibold text-slate-900">Ghi Nhận Doanh Thu</h2>
-                        <button id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 cursor-pointer">
-                            Hủy sửa
-                        </button>
-                    </div>
-
-                    <form id="sales-form" onsubmit="handleSaveRecord(event)" class="space-y-4">
                         <input type="hidden" id="edit-record-id" value="">
 
-                        <!-- Ngày bán -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Ngày ghi sổ</label>
-                            <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
-                        </div>
-
-                        <!-- Bộ chọn nhanh thực đơn quán -->
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-semibold text-slate-700">Chọn nhanh từ thực đơn</span>
-                                <div class="flex items-center gap-2">
-                                    <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200/80 cursor-pointer select-none">
-                                        <input type="checkbox" id="quick-multi-add-mode" checked class="rounded border-teal-300 text-teal-700 focus:ring-teal-600">
-                                        <span>Chạm cộng dồn nhiều món</span>
-                                    </label>
-                                    <button type="button" onclick="switchTab('menu-mgr')" class="text-[11px] font-medium text-slate-500 hover:text-teal-700 hover:underline cursor-pointer">
-                                        Sửa menu
-                                    </button>
-                                </div>
-                            </div>
-                            <div id="menu-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-                            <div id="menu-items-grid" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
-                        </div>
-
-                        <!-- Tên món / Diễn giải -->
+                        <!-- Tên món / Diễn giải (Đưa lên trên cùng để nhập nhanh) -->
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1.5">Tên món / Diễn giải doanh thu</label>
-                            <input type="text" id="input-item-name" required value="" placeholder="Nhập tên nước hoặc chạm chọn bên trên..." oninput="handleItemNameTyping(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
+                            <input type="text" id="input-item-name" required value="" placeholder="Nhập tên nước hoặc chọn thực đơn bên dưới..." oninput="handleItemNameTyping(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
                             <div id="custom-item-preview" class="hidden mt-2"></div>
                         </div>
 
-                        <!-- Số lượng (Ly) & Đơn giá -->
+                        <!-- Số lượng (Ly) & Đơn giá (Đưa lên trên cùng) -->
                         <div class="grid grid-cols-12 gap-3">
                             <div class="col-span-5">
                                 <label class="block text-xs font-medium text-slate-600 mb-1.5">Số lượng (Ly)</label>
@@ -230,6 +201,18 @@
                             <button type="button" onclick="adjustQty(2)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+2</button>
                             <button type="button" onclick="adjustQty(5)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+5</button>
                             <button type="button" onclick="adjustQty(10)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+10</button>
+                        </div>
+
+                        <!-- Bộ chọn nhanh thực đơn quán (Đặt bên dưới cụm nhập tay) -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-slate-700">Chọn nhanh từ thực đơn</span>
+                                <button type="button" onclick="switchTab('menu-mgr')" class="text-[11px] font-medium text-slate-500 hover:text-teal-700 hover:underline cursor-pointer">
+                                    Sửa menu
+                                </button>
+                            </div>
+                            <div id="menu-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+                            <div id="menu-items-grid" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-0.5"></div>
                         </div>
 
                         <!-- Hình thức thanh toán -->
@@ -322,8 +305,8 @@
                     <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h2 class="text-sm font-semibold text-slate-900">Lịch Sử Bán Hàng Trong Kỳ</h2>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Tự động lưu đám mây & kết xuất sổ chi tiết S1-HKD</p>
+                                <h2 class="text-sm font-semibold text-slate-900">Lịch Sử Bán Hàng Theo Ngày</h2>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Hiển thị chi tiết từng ngày & kết xuất sổ thuế S1-HKD</p>
                             </div>
                             <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/80">
                                 <input type="checkbox" id="export-group-by-day" checked class="rounded border-slate-300 text-teal-700 focus:ring-teal-600">
@@ -331,10 +314,32 @@
                             </label>
                         </div>
 
-                        <!-- Ô tìm kiếm -->
+                        <!-- Thanh chọn ngày xem lịch sử -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="shiftHistoryDate(-1)" title="Ngày trước đó" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                                </button>
+                                <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                                    <svg class="w-3.5 h-3.5 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                                    <input type="date" id="history-date-filter" onchange="onHistoryDateChange()" class="text-xs font-semibold text-slate-900 bg-transparent focus:outline-none cursor-pointer">
+                                </div>
+                                <button type="button" onclick="shiftHistoryDate(1)" title="Ngày kế tiếp" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                                </button>
+                                <button type="button" onclick="jumpToTodayHistory()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-teal-600 text-[11px] font-medium text-slate-700 hover:text-teal-700 transition-colors cursor-pointer">
+                                    Hôm nay
+                                </button>
+                            </div>
+                            <select id="history-quick-days" onchange="if(this.value){ document.getElementById('history-date-filter').value=this.value; onHistoryDateChange(); }" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700 focus:outline-none focus:border-teal-600 cursor-pointer">
+                                <option value="">Chọn nhanh ngày có đơn...</option>
+                            </select>
+                        </div>
+
+                        <!-- Ô tìm kiếm món trong ngày -->
                         <div class="relative">
                             <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                            <input type="text" id="search-history" oninput="renderRecords()" placeholder="Tìm theo ngày (VD: 09/12), tên món, tiền mặt, chuyển khoản..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
+                            <input type="text" id="search-history" oninput="renderRecords()" placeholder="Lọc nhanh tên món, tiền mặt, chuyển khoản trong ngày này..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                         </div>
                     </div>
 
@@ -360,8 +365,8 @@
                         <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
                         </div>
-                        <p class="text-xs font-medium text-slate-600">Chưa có dữ liệu bán hàng trong kỳ này</p>
-                        <p class="text-[11px] text-slate-400 mt-1">Chọn món bên trái và bấm Lưu vào sổ để bắt đầu ghi nhận.</p>
+                        <p id="empty-state-title" class="text-xs font-medium text-slate-600">Chưa có đơn bán hàng nào trong ngày này</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Chọn ngày khác ở thanh phía trên hoặc lưu đơn mới ở khung bên trái.</p>
                     </div>
                 </section>
             </div>
@@ -610,7 +615,13 @@
         ];
 
         const STORAGE_KEY_MENU = 'cafe_custom_menu_v1';
+        const STORAGE_KEY_RECORDS = 'cafe_sales_records_v1';
+        const STORAGE_KEY_TAX_PROFILE = 'cafe_tax_profile_v1';
+
         let CAFE_MENU_DATA = JSON.parse(localStorage.getItem(STORAGE_KEY_MENU) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CAFE_MENU_DATA));
+        let salesRecords = JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS) || '[]');
+        let taxProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_TAX_PROFILE) || '{}');
+        let recordIdToDelete = null;
 
         // --- CẤU HÌNH ĐỒNG BỘ ĐÁM MÂY SUPABASE (DỰ ÁN QUÁN CÀ PHÊ) ---
         const SUPABASE_URL = 'https://cbuaanhpkixquhsvditd.supabase.co';
@@ -855,34 +866,9 @@
         }
 
         function selectMenuItem(name, price) {
-            const isMultiMode = document.getElementById('quick-multi-add-mode')?.checked;
-            const isEditing = Boolean(document.getElementById('edit-record-id')?.value);
-
-            if (isMultiMode && !isEditing) {
-                const existingIdx = orderCart.findIndex(i => i.itemName.toLowerCase() === name.toLowerCase() && i.price === price);
-                if (existingIdx !== -1) {
-                    orderCart[existingIdx].qty += 1;
-                    orderCart[existingIdx].total = orderCart[existingIdx].qty * price;
-                } else {
-                    orderCart.push({
-                        id: 'cart_' + Date.now() + Math.random().toString(36).slice(2, 6),
-                        itemName: name,
-                        qty: 1,
-                        price: price,
-                        total: price
-                    });
-                }
-                clearItemInputFields();
-                renderOrderCart();
-                renderMenuSelector();
-                return;
-            }
-
             document.getElementById('input-item-name').value = name;
             document.getElementById('input-price').value = formatNumber(price);
-            if (!document.getElementById('input-qty').value) {
-                document.getElementById('input-qty').value = 1;
-            }
+            document.getElementById('input-qty').value = 1;
             calculateTotal();
             calculateChange();
             renderCustomItemPreview();
@@ -947,30 +933,46 @@
                             <span class="font-medium">${escapeHTML(item.name)}</span>
                             <span class="font-semibold text-teal-700 tabular-nums">${formatNumber(item.price)}đ</span>
                         </button>
-                    `).join('') +
-                `</div>`;
+                    `).join('') + `</div>`;
             }
 
             box.innerHTML = html;
             box.classList.remove('hidden');
         }
 
-        // --- QUẢN LÝ DỮ LIỆU LOCALSTORAGE ---
-        const STORAGE_KEY_RECORDS = 'cafe_sales_records_v1';
-        const STORAGE_KEY_TAX_PROFILE = 'cafe_tax_profile_v1';
-
-        let salesRecords = JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS) || '[]');
-        let taxProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_TAX_PROFILE) || '{}');
-        let recordIdToDelete = null;
+        function updateDatePillDisplay() {
+            const val = document.getElementById('input-date')?.value;
+            const dmEl = document.getElementById('pill-day-month');
+            const yEl = document.getElementById('pill-year');
+            if (!dmEl || !yEl) return;
+            if (val && val.includes('-')) {
+                const [y, m, d] = val.split('-');
+                dmEl.textContent = `${d}/${m}`;
+                yEl.textContent = y;
+                const histDateEl = document.getElementById('history-date-filter');
+                if (histDateEl && histDateEl.value !== val) {
+                    histDateEl.value = val;
+                    document.getElementById('filter-month').value = val.substring(0, 7);
+                    renderRecords();
+                }
+            } else {
+                dmEl.textContent = '--/--';
+                yEl.textContent = '----';
+            }
+        }
 
         function initDefaults() {
             const now = new Date();
             const yyyy = now.getFullYear();
             const mm = String(now.getMonth() + 1).padStart(2, '0');
             const dd = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${yyyy}-${mm}-${dd}`;
 
             document.getElementById('filter-month').value = `${yyyy}-${mm}`;
-            document.getElementById('input-date').value = `${yyyy}-${mm}-${dd}`;
+            document.getElementById('input-date').value = todayStr;
+            const histDateEl = document.getElementById('history-date-filter');
+            if (histDateEl) histDateEl.value = todayStr;
+            updateDatePillDisplay();
 
             if (taxProfile.businessName) document.getElementById('tax-business-name').value = taxProfile.businessName;
             if (taxProfile.mst) document.getElementById('tax-mst').value = taxProfile.mst;
@@ -1014,6 +1016,82 @@
         function parseRawNumber(str) {
             return parseInt(String(str).replace(/\D/g, ''), 10) || 0;
         }
+
+        function formatDateVN(isoDate) {
+            if (!isoDate || !isoDate.includes('-')) return isoDate || '';
+            const [y, m, d] = isoDate.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function editRecord(id) {
+            const rec = salesRecords.find(r => r.id === id);
+            if (!rec) return;
+
+            document.getElementById('edit-record-id').value = rec.id;
+            document.getElementById('input-date').value = rec.date;
+            updateDatePillDisplay();
+            document.getElementById('input-item-name').value = rec.itemName;
+            document.getElementById('input-qty').value = rec.qty;
+            document.getElementById('input-price').value = formatNumber(rec.price);
+            setSelectedPaymentMethod(rec.paymentMethod || 'Tiền mặt');
+            document.getElementById('input-note').value = rec.note || '';
+
+            document.getElementById('form-title').textContent = 'Chỉnh Sửa Doanh Thu';
+            document.getElementById('btn-submit').innerHTML = '<span>Cập nhật sổ</span>';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+            calculateTotal();
+            calculateChange();
+            renderCustomItemPreview();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('edit-record-id').value = '';
+            document.getElementById('input-item-name').value = '';
+            document.getElementById('input-qty').value = '';
+            document.getElementById('input-price').value = '';
+            setSelectedPaymentMethod('Tiền mặt');
+            const cashEl = document.getElementById('input-customer-cash');
+            if (cashEl) cashEl.value = '';
+            document.getElementById('input-note').value = '';
+
+            document.getElementById('form-title').textContent = 'Ghi Nhận Doanh Thu';
+            document.getElementById('btn-submit').innerHTML = `
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Lưu vào sổ</span>
+            `;
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+
+            calculateTotal();
+            calculateChange();
+            renderCustomItemPreview();
+        }
+
+        function openDeleteModal(id) {
+            recordIdToDelete = id;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            recordIdToDelete = null;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (!recordIdToDelete) return;
+            const deletedId = recordIdToDelete;
+            salesRecords = salesRecords.filter(r => r.id !== deletedId);
+            localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
+            deleteSaleFromCloud(deletedId);
+            closeDeleteModal();
+            renderRecords();
+            showToast('Đã xóa dòng doanh thu!');
+        });
 
         function handlePriceInput(input) {
             const raw = parseRawNumber(input.value);
@@ -1215,6 +1293,8 @@
             pushSalesBatchToCloud(createdRecords);
 
             document.getElementById('filter-month').value = date.substring(0, 7);
+            const histDateEl = document.getElementById('history-date-filter');
+            if (histDateEl) histDateEl.value = date;
             clearOrderCart();
             resetForm();
             renderRecords();
@@ -1438,88 +1518,76 @@
 
             const recordMonth = date.substring(0, 7);
             document.getElementById('filter-month').value = recordMonth;
+            const histDateEl = document.getElementById('history-date-filter');
+            if (histDateEl) histDateEl.value = date;
 
             resetForm();
             renderRecords();
         }
-
-        function resetForm() {
-            document.getElementById('edit-record-id').value = '';
-            document.getElementById('form-title').textContent = 'Ghi Nhận Doanh Thu';
-            document.getElementById('btn-submit').innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Lưu vào sổ</span>`;
-            document.getElementById('btn-cancel-edit').classList.add('hidden');
-            document.getElementById('input-item-name').value = '';
-            document.getElementById('input-qty').value = '';
-            document.getElementById('input-price').value = '';
-            document.getElementById('input-note').value = '';
-            setSelectedPaymentMethod('Tiền mặt');
-            const cashEl = document.getElementById('input-customer-cash');
-            if (cashEl) cashEl.value = '';
-            const changeEl = document.getElementById('preview-change');
-            if (changeEl) changeEl.textContent = '0 ₫';
-            document.getElementById('preview-total').textContent = '0 ₫';
-            renderCustomItemPreview();
-        }
-
-        function editRecord(id) {
-            const rec = salesRecords.find(r => r.id === id);
-            if (!rec) return;
-
-            document.getElementById('edit-record-id').value = rec.id;
-            document.getElementById('input-date').value = rec.date;
-            document.getElementById('input-item-name').value = rec.itemName;
-            document.getElementById('input-qty').value = rec.qty;
-            document.getElementById('input-price').value = formatNumber(rec.price);
-            setSelectedPaymentMethod(rec.paymentMethod || 'Tiền mặt');
-            document.getElementById('input-note').value = rec.note || '';
-            calculateTotal();
-            renderCustomItemPreview();
-
-            document.getElementById('form-title').textContent = 'Sửa Doanh Thu Ngày ' + formatDateVN(rec.date);
-            document.getElementById('btn-submit').textContent = 'Lưu thay đổi';
-            document.getElementById('btn-cancel-edit').classList.remove('hidden');
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function openDeleteModal(id) {
-            recordIdToDelete = id;
-            const modal = document.getElementById('delete-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeDeleteModal() {
-            recordIdToDelete = null;
-            const modal = document.getElementById('delete-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
-            if (recordIdToDelete) {
-                const deletedId = recordIdToDelete;
-                salesRecords = salesRecords.filter(r => r.id !== deletedId);
-                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(salesRecords));
-                deleteSaleFromCloud(deletedId);
-                renderRecords();
-                showToast('Đã xóa dòng doanh thu');
+        function onHistoryDateChange() {
+            const histDate = document.getElementById('history-date-filter')?.value;
+            if (!histDate) return;
+            const monthStr = histDate.substring(0, 7);
+            const filterMonthEl = document.getElementById('filter-month');
+            if (filterMonthEl && filterMonthEl.value !== monthStr) {
+                filterMonthEl.value = monthStr;
             }
-            closeDeleteModal();
-        });
+            renderRecords();
+        }
 
-        function formatDateVN(isoDate) {
-            if (!isoDate) return '';
-            const [y, m, d] = isoDate.split('-');
-            return `${d}/${m}/${y}`;
+        function shiftHistoryDate(deltaDays) {
+            const histEl = document.getElementById('history-date-filter');
+            if (!histEl || !histEl.value) return;
+            const [y, m, d] = histEl.value.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            dt.setDate(dt.getDate() + deltaDays);
+            const nextStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            histEl.value = nextStr;
+            onHistoryDateChange();
+        }
+
+        function jumpToTodayHistory() {
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const histEl = document.getElementById('history-date-filter');
+            if (histEl) {
+                histEl.value = todayStr;
+                onHistoryDateChange();
+            }
+        }
+
+        function updateQuickDaysDropdown(selectedMonth, activeDate) {
+            const selectEl = document.getElementById('history-quick-days');
+            if (!selectEl) return;
+
+            const daySummaryMap = new Map();
+            salesRecords
+                .filter(r => r.date.startsWith(selectedMonth))
+                .forEach(r => {
+                    if (!daySummaryMap.has(r.date)) {
+                        daySummaryMap.set(r.date, { cups: 0, revenue: 0 });
+                    }
+                    const d = daySummaryMap.get(r.date);
+                    d.cups += Number(r.qty);
+                    d.revenue += Number(r.total);
+                });
+
+            const sortedDates = Array.from(daySummaryMap.keys()).sort((a, b) => b.localeCompare(a));
+            let opts = `<option value="">Các ngày có đơn trong tháng (${sortedDates.length})...</option>`;
+            sortedDates.forEach(d => {
+                const info = daySummaryMap.get(d);
+                const selectedAttr = d === activeDate ? 'selected' : '';
+                opts += `<option value="${d}" ${selectedAttr}>Ngày ${formatDateVN(d)} (${formatNumber(info.cups)} ly • ${formatNumber(info.revenue)}đ)</option>`;
+            });
+            selectEl.innerHTML = opts;
         }
 
         function getFilteredRecords() {
-            const selectedMonth = document.getElementById('filter-month').value;
+            const activeDate = document.getElementById('history-date-filter')?.value || document.getElementById('input-date').value;
             const keyword = (document.getElementById('search-history').value || '').toLowerCase().trim();
 
             return salesRecords
-                .filter(r => r.date.startsWith(selectedMonth))
+                .filter(r => r.date === activeDate)
                 .filter(r => {
                     if (!keyword) return true;
                     const payText = (r.paymentMethod || 'Tiền mặt').toLowerCase();
@@ -1529,14 +1597,30 @@
                            (r.note && r.note.toLowerCase().includes(keyword));
                 })
                 .sort((a, b) => {
-                    const dateCmp = b.date.localeCompare(a.date);
-                    if (dateCmp !== 0) return dateCmp;
                     return (a.createdAt || '').localeCompare(b.createdAt || '');
                 });
         }
 
         function renderRecords() {
             const selectedMonth = document.getElementById('filter-month').value;
+            const histEl = document.getElementById('history-date-filter');
+            if (histEl && (!histEl.value || !histEl.value.startsWith(selectedMonth))) {
+                const now = new Date();
+                const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                if (todayStr.startsWith(selectedMonth)) {
+                    histEl.value = todayStr;
+                } else {
+                    const monthDates = salesRecords
+                        .filter(r => r.date.startsWith(selectedMonth))
+                        .map(r => r.date)
+                        .sort((a, b) => b.localeCompare(a));
+                    histEl.value = monthDates[0] || `${selectedMonth}-01`;
+                }
+            }
+
+            const activeDate = histEl ? histEl.value : document.getElementById('input-date').value;
+            updateQuickDaysDropdown(selectedMonth, activeDate);
+
             const monthRecords = salesRecords.filter(r => r.date.startsWith(selectedMonth));
             const filtered = getFilteredRecords();
 
@@ -1555,18 +1639,20 @@
                 : (totalRevenue >= 1000 ? `${Math.round(totalRevenue / 1000)}k` : `${totalRevenue}đ`);
 
             document.getElementById('stat-total-cups').textContent = formatNumber(totalCups);
-            document.getElementById('stat-days-count').title = `Tổng sản lượng: ${formatNumber(totalCups)} ly (${uniqueDays} ngày phát sinh)`;
+            document.getElementById('stat-days-count').title = `Tổng sản lượng tháng: ${formatNumber(totalCups)} ly (${uniqueDays} ngày phát sinh)`;
             document.getElementById('stat-total-revenue').textContent = shortRev;
             const revPill = document.getElementById('stat-revenue-pill');
             if (revPill) {
-                revPill.title = `Doanh thu kỳ: ${formatVND(totalRevenue)} (Tiền mặt: ${formatVND(cashTotal)} • Chuyển khoản: ${formatVND(transferTotal)})`;
+                revPill.title = `Doanh thu tháng: ${formatVND(totalRevenue)} (Tiền mặt: ${formatVND(cashTotal)} • Chuyển khoản: ${formatVND(transferTotal)})`;
             }
 
             const tbody = document.getElementById('records-table-body');
             const emptyState = document.getElementById('empty-state');
+            const emptyTitle = document.getElementById('empty-state-title');
 
             if (filtered.length === 0) {
                 tbody.innerHTML = '';
+                if (emptyTitle) emptyTitle.textContent = `Chưa có đơn bán hàng nào trong ngày ${formatDateVN(activeDate)}`;
                 emptyState.classList.remove('hidden');
                 return;
             }
