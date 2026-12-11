@@ -175,118 +175,106 @@
                         </div>
                     </div>
 
-                    <form id="sales-form" onsubmit="handleSaveRecord(event)" class="space-y-3.5">
+                    <form id="sales-form" onsubmit="handleSaveRecord(event)" class="space-y-3">
                         <input type="hidden" id="edit-record-id" value="">
 
-                        <!-- Tên món / Diễn giải (Đưa lên trên cùng để nhập nhanh) -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Tên món / Diễn giải doanh thu</label>
-                            <input type="text" id="input-item-name" required value="" placeholder="Nhập tên nước hoặc chọn thực đơn bên dưới..." oninput="handleItemNameTyping(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
-                            <div id="custom-item-preview" class="hidden mt-2"></div>
+                        <!-- 1. Hàng 1: Tên món + Số lượng (Ly) chung 1 hàng ngang gọn gàng -->
+                        <div class="grid grid-cols-12 gap-2">
+                            <div class="col-span-8">
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Tên món</label>
+                                <input type="text" id="input-item-name" required value="" placeholder="Nhập hoặc chạm thực đơn..." oninput="handleItemNameTyping(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
+                            </div>
+                            <div class="col-span-4">
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Số lượng (Ly)</label>
+                                <input type="number" id="input-qty" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="1" oninput="calculateTotal(); calculateChange();" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-center text-slate-900 tabular-nums bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
+                            </div>
                         </div>
+                        <div id="custom-item-preview" class="hidden"></div>
 
-                        <!-- Số lượng (Ly) & Đơn giá (Đưa lên trên cùng) -->
-                        <div class="grid grid-cols-12 gap-3">
+                        <!-- 2. Hàng 2: Đơn giá + Cộng nhanh SL + Thành tiền -->
+                        <div class="grid grid-cols-12 gap-2 items-end">
                             <div class="col-span-5">
-                                <label class="block text-xs font-medium text-slate-600 mb-1.5">Số lượng (Ly)</label>
-                                <input type="number" id="input-qty" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="1" oninput="calculateTotal(); calculateChange();" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Đơn giá (VNĐ)</label>
+                                <input type="text" id="input-price" inputmode="numeric" required value="" placeholder="15.000" oninput="handlePriceInput(this); calculateChange();" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
                             </div>
-                            <div class="col-span-7">
-                                <label class="block text-xs font-medium text-slate-600 mb-1.5">Đơn giá / ly (VNĐ)</label>
-                                <input type="text" id="input-price" inputmode="numeric" required value="" placeholder="15.000" oninput="handlePriceInput(this); calculateChange();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600">
+                            <div class="col-span-7 flex flex-col gap-1">
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" onclick="adjustQty(1)" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 tabular-nums cursor-pointer">+1</button>
+                                    <button type="button" onclick="adjustQty(2)" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 tabular-nums cursor-pointer">+2</button>
+                                    <button type="button" onclick="adjustQty(5)" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 tabular-nums cursor-pointer">+5</button>
+                                    <button type="button" onclick="adjustQty(10)" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 tabular-nums cursor-pointer">+10</button>
+                                </div>
+                                <div class="flex items-center justify-between bg-teal-50/80 border border-teal-200/80 px-2.5 py-1 rounded-lg">
+                                    <span class="text-[11px] text-teal-800">Thành tiền:</span>
+                                    <span id="preview-total" class="text-xs font-bold text-teal-700 tabular-nums">0 ₫</span>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Nút cộng nhanh số lượng ly -->
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] text-slate-400 mr-1">Cộng nhanh:</span>
-                            <button type="button" onclick="adjustQty(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+1</button>
-                            <button type="button" onclick="adjustQty(2)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+2</button>
-                            <button type="button" onclick="adjustQty(5)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+5</button>
-                            <button type="button" onclick="adjustQty(10)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 tabular-nums cursor-pointer">+10</button>
+                        <!-- 3. Hàng 3: Tiền mặt / Chuyển khoản + Tiền thối + Ghi chú nhanh -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 shrink-0">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="payment-method" value="Tiền mặt" checked onchange="togglePaymentMethodUI()" class="peer sr-only">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 peer-checked:bg-amber-500 peer-checked:text-white transition-all">
+                                        Tiền mặt
+                                    </span>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="payment-method" value="Chuyển khoản" onchange="togglePaymentMethodUI()" class="peer sr-only">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white transition-all">
+                                        Chuyển khoản
+                                    </span>
+                                </label>
+                            </div>
+                            <div id="cash-change-row" class="flex-1 min-w-[165px] flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                                <input type="text" id="input-customer-cash" inputmode="numeric" placeholder="Khách đưa..." oninput="handleCashInput(this)" class="w-full bg-transparent text-xs font-medium text-slate-900 tabular-nums focus:outline-none">
+                                <span class="text-[10px] text-slate-400 shrink-0">Thối:</span>
+                                <span id="preview-change" class="text-[11px] font-bold text-teal-700 tabular-nums shrink-0">0 ₫</span>
+                            </div>
                         </div>
 
-                        <!-- Bộ chọn nhanh thực đơn quán (Đặt bên dưới cụm nhập tay) -->
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2.5">
+                        <div>
+                            <input type="text" id="input-note" placeholder="Ghi chú nhanh (VD: Bàn 3, mang về, ít ngọt...)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
+                        </div>
+
+                        <!-- 4. Gợi ý chọn nhanh từ thực đơn -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-semibold text-slate-700">Chọn nhanh từ thực đơn</span>
+                                <span class="text-[11px] font-semibold text-slate-700">Gợi ý chọn nhanh từ thực đơn</span>
                                 <button type="button" onclick="switchTab('menu-mgr')" class="text-[11px] font-medium text-slate-500 hover:text-teal-700 hover:underline cursor-pointer">
                                     Sửa menu
                                 </button>
                             </div>
                             <div id="menu-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-                            <div id="menu-items-grid" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-0.5"></div>
+                            <div id="menu-items-grid" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
                         </div>
 
-                        <!-- Hình thức thanh toán -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Hình thức thanh toán</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="payment-method" value="Tiền mặt" checked onchange="togglePaymentMethodUI()" class="peer sr-only">
-                                    <div class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50/60 text-xs font-medium text-slate-600 peer-checked:bg-amber-50/80 peer-checked:border-amber-400 peer-checked:text-amber-900 transition-all">
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-                                        <span>Tiền mặt</span>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="payment-method" value="Chuyển khoản" onchange="togglePaymentMethodUI()" class="peer sr-only">
-                                    <div class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50/60 text-xs font-medium text-slate-600 peer-checked:bg-sky-50/80 peer-checked:border-sky-400 peer-checked:text-sky-900 transition-all">
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-                                        <span>Chuyển khoản</span>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Khung tính tổng & tiền thối khách -->
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-medium text-slate-500">Thành tiền món này</span>
-                                <span id="preview-total" class="text-lg font-semibold text-teal-700 tabular-nums">0 ₫</span>
-                            </div>
-                            <div id="cash-change-row" class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-3">
-                                <div class="flex-1">
-                                    <input type="text" id="input-customer-cash" inputmode="numeric" placeholder="Khách đưa (VD: 50.000)" oninput="handleCashInput(this)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-900 tabular-nums focus:outline-none focus:border-teal-600">
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <span class="block text-[10px] text-slate-400">Tiền thối</span>
-                                    <span id="preview-change" class="text-xs font-semibold text-teal-700 tabular-nums">0 ₫</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Ghi chú thêm -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1.5">Ghi chú (không bắt buộc)</label>
-                            <input type="text" id="input-note" placeholder="Ví dụ: Bàn 3, mang về, ít ngọt..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-teal-600 transition-colors">
-                        </div>
-
-                        <!-- Nút hành động: Thêm vào đơn nhiều món HOẶC Lưu trực tiếp -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <button type="button" onclick="addToOrderCart()" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition-all cursor-pointer">
-                                + Thêm vào đơn (Nhiều món)
+                        <!-- 5. Cuối cùng: Nút + Thêm vào đơn & Lưu vào sổ -->
+                        <div class="grid grid-cols-2 gap-2 pt-0.5">
+                            <button type="button" onclick="addToOrderCart()" class="w-full py-2.5 px-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition-all cursor-pointer">
+                                + Thêm vào đơn
                             </button>
-                            <button type="submit" id="btn-submit" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                            <button type="submit" id="btn-submit" class="w-full py-2.5 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                                 <span>Lưu vào sổ</span>
                             </button>
                         </div>
 
-                        <!-- Giỏ hàng nhiều món (Hiện khi có món được thêm) -->
-                        <div id="order-cart-box" class="hidden p-3.5 rounded-xl bg-teal-50/60 border border-teal-200 space-y-3">
-                            <div class="flex items-center justify-between border-b border-teal-200/70 pb-2">
+                        <!-- Giỏ hàng nhiều món (Hiện ngay dưới nút bấm khi có món được thêm) -->
+                        <div id="order-cart-box" class="hidden p-3 rounded-xl bg-teal-50/60 border border-teal-200 space-y-2.5">
+                            <div class="flex items-center justify-between border-b border-teal-200/70 pb-1.5">
                                 <div class="flex items-center gap-2">
                                     <span class="text-xs font-semibold text-teal-950">Đơn hàng nhiều món</span>
                                     <span id="cart-count" class="px-2 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-semibold">0 món</span>
                                 </div>
                                 <button type="button" onclick="clearOrderCart()" class="text-[11px] font-medium text-rose-600 hover:underline cursor-pointer">Xóa đơn</button>
                             </div>
-                            <div id="order-cart-list" class="divide-y divide-teal-200/60 text-xs max-h-40 overflow-y-auto"></div>
+                            <div id="order-cart-list" class="divide-y divide-teal-200/60 text-xs max-h-36 overflow-y-auto"></div>
                             <div class="pt-2 border-t border-teal-200/80 space-y-2">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-medium text-teal-900">Tổng cộng cả đơn</span>
-                                    <span id="cart-total-amount" class="text-base font-bold text-teal-800 tabular-nums">0 ₫</span>
+                                    <span id="cart-total-amount" class="text-sm font-bold text-teal-800 tabular-nums">0 ₫</span>
                                 </div>
                                 <div id="cart-cash-row" class="flex items-center justify-between gap-2">
                                     <input type="text" id="cart-customer-cash" inputmode="numeric" placeholder="Khách đưa cả đơn..." oninput="handleCartCashInput(this)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-teal-200 bg-white text-xs font-medium tabular-nums focus:outline-none focus:border-teal-600">
@@ -295,7 +283,7 @@
                                         <span id="cart-preview-change" class="text-xs font-semibold text-teal-700 tabular-nums">0 ₫</span>
                                     </div>
                                 </div>
-                                <button type="button" onclick="checkoutOrderCart()" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-all cursor-pointer">
+                                <button type="button" onclick="checkoutOrderCart()" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-all cursor-pointer">
                                     Hoàn Tất Đơn & Ghi Vào Sổ
                                 </button>
                             </div>
@@ -1243,13 +1231,13 @@
             if (!changeEl) return;
             if (cash <= 0) {
                 changeEl.textContent = '0 ₫';
-                changeEl.className = 'text-xs font-semibold text-teal-700 tabular-nums';
+                changeEl.className = 'text-[11px] font-bold text-teal-700 tabular-nums shrink-0';
             } else if (cash < total) {
                 changeEl.textContent = 'Thiếu ' + formatVND(total - cash);
-                changeEl.className = 'text-xs font-semibold text-rose-600 tabular-nums';
+                changeEl.className = 'text-[11px] font-bold text-rose-600 tabular-nums shrink-0';
             } else {
                 changeEl.textContent = formatVND(cash - total);
-                changeEl.className = 'text-xs font-semibold text-teal-700 tabular-nums';
+                changeEl.className = 'text-[11px] font-bold text-teal-700 tabular-nums shrink-0';
             }
         }
 
