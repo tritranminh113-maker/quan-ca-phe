@@ -1134,6 +1134,15 @@
             return `${d}/${m}/${y}`;
         }
 
+        function formatTimeVN(isoTimestamp) {
+            if (!isoTimestamp) return '';
+            const dt = new Date(isoTimestamp);
+            if (isNaN(dt.getTime())) return '';
+            const hh = String(dt.getHours()).padStart(2, '0');
+            const mm = String(dt.getMinutes()).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
         function editRecord(id) {
             const rec = salesRecords.find(r => r.id === id);
             if (!rec) return;
@@ -2062,6 +2071,11 @@
                         ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/80">Gộp ${grp.rawRecords.length} đơn</span>`
                         : '';
 
+                    const singleTimeLabel = !isMerged ? formatTimeVN(grp.rawRecords[0].createdAt) : '';
+                    const singleTimeBadge = singleTimeLabel
+                        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 tabular-nums">${singleTimeLabel}</span>`
+                        : '';
+
                     const actionButtons = isMerged
                         ? `<button type="button" onclick="toggleGroupDetail('${groupDomId}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors cursor-pointer">Xem (${grp.rawRecords.length})</button>`
                         : `<div class="inline-flex items-center gap-1">
@@ -2078,6 +2092,7 @@
                         <td class="py-3 px-4 pl-6 font-medium text-slate-900">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span>${escapeHTML(grp.itemName)}</span>
+                                ${singleTimeBadge}
                                 ${mergedTag}
                             </div>
                         </td>
@@ -2100,10 +2115,13 @@
                             <td colspan="6" class="py-2.5 px-6">
                                 <div class="pl-3 border-l-2 border-teal-500 space-y-1.5">
                                     <div class="text-[11px] font-semibold text-slate-500">Chi tiết các lần nhập trong ngày ${dateVN}:</div>
-                                    ${grp.rawRecords.map((sub, subIdx) => `
+                                    ${grp.rawRecords.map((sub, subIdx) => {
+                                        const subTime = formatTimeVN(sub.createdAt);
+                                        return `
                                         <div class="flex items-center justify-between gap-2 py-1 px-2.5 rounded-lg bg-white border border-slate-200/80 text-[11px]">
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <span class="font-semibold text-slate-500">#${subIdx + 1}</span>
+                                                ${subTime ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium tabular-nums">${subTime}</span>` : ''}
                                                 <span class="font-semibold text-slate-800 tabular-nums">${formatNumber(sub.qty)} ly × ${formatNumber(sub.price)}đ = ${formatNumber(sub.total)} ₫</span>
                                                 <span class="px-1.5 py-0.2 rounded ${sub.paymentMethod === 'Chuyển khoản' ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-800'}">${sub.paymentMethod || 'Tiền mặt'}</span>
                                                 ${sub.note ? `<span class="text-slate-400">(${escapeHTML(sub.note)})</span>` : ''}
@@ -2113,7 +2131,8 @@
                                                 <button onclick="openDeleteModal('${sub.id}')" class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium cursor-pointer">Xóa</button>
                                             </div>
                                         </div>
-                                    `).join('')}
+                                        `;
+                                    }).join('')}
                                 </div>
                             </td>
                         </tr>
@@ -2234,12 +2253,14 @@
 
             monthRecords.forEach((rec, index) => {
                 const dateVN = formatDateVN(rec.date);
+                const timeVN = !shouldGroupByDay ? formatTimeVN(rec.createdAt) : '';
                 const docNo = `BH-${month}${String(index + 1).padStart(3, '0')}`;
                 const qty = Number(rec.qty);
                 const price = Number(rec.price);
                 const total = Number(rec.total);
                 const payMethod = rec.paymentMethod || 'Tiền mặt';
-                const fullNote = rec.note ? `${payMethod} - ${rec.note}` : payMethod;
+                const payWithTime = timeVN ? `${timeVN} - ${payMethod}` : payMethod;
+                const fullNote = rec.note ? `${payWithTime} - ${rec.note}` : payWithTime;
 
                 sumQty += qty;
                 sumRevenue += total;
