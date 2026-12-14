@@ -297,7 +297,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h2 class="text-sm font-semibold text-slate-900">Lịch Sử Bán Hàng Theo Ngày</h2>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Hiển thị chi tiết từng ngày & kết xuất sổ thuế S1-HKD</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Món nhập sau cùng nằm trên đầu • Kết xuất sổ thuế S1-HKD</p>
                             </div>
                             <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/80">
                                 <input type="checkbox" id="export-group-by-day" checked class="rounded border-slate-300 text-teal-700 focus:ring-teal-600">
@@ -792,7 +792,7 @@
             setCloudStatus('syncing', 'Đang đồng bộ...');
             try {
                 const [remoteSales, remoteSettings] = await Promise.all([
-                    supabaseFetch('cafe_sales?select=*&order=date.desc,created_at.asc'),
+                    supabaseFetch('cafe_sales?select=*&order=date.desc,created_at.desc'),
                     supabaseFetch('cafe_settings?select=*')
                 ]);
 
@@ -1290,10 +1290,12 @@
 
             const existingIdx = orderCart.findIndex(i => i.itemName.toLowerCase() === itemName.toLowerCase() && i.price === price);
             if (existingIdx !== -1) {
-                orderCart[existingIdx].qty += qty;
-                orderCart[existingIdx].total = orderCart[existingIdx].qty * price;
+                const updatedItem = orderCart.splice(existingIdx, 1)[0];
+                updatedItem.qty += qty;
+                updatedItem.total = updatedItem.qty * price;
+                orderCart.unshift(updatedItem);
             } else {
-                orderCart.push({
+                orderCart.unshift({
                     id: 'cart_' + Date.now() + Math.random().toString(36).slice(2, 6),
                     itemName,
                     qty,
@@ -1394,10 +1396,11 @@
             }
             const paymentMethod = getSelectedPaymentMethod();
             const note = document.getElementById('input-note').value.trim();
-            const nowIso = new Date().toISOString();
+            const baseMs = Date.now();
 
+            // orderCart[0] là món thêm sau cùng, gán timestamp cao hơn để luôn nằm trên cùng
             const createdRecords = orderCart.map((item, idx) => ({
-                id: `cf_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+                id: `cf_${baseMs}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
                 date,
                 itemName: item.itemName,
                 qty: Number(item.qty),
@@ -1405,7 +1408,7 @@
                 total: Number(item.total),
                 paymentMethod,
                 note,
-                createdAt: nowIso
+                createdAt: new Date(baseMs + (orderCart.length - idx) * 10).toISOString()
             }));
 
             salesRecords.push(...createdRecords);
@@ -1703,13 +1706,23 @@
             selectEl.innerHTML = opts;
         }
 
+        function getRecordOrderScore(rec) {
+            if (rec.createdAt) {
+                const ms = Date.parse(rec.createdAt);
+                if (!isNaN(ms)) return ms;
+            }
+            const match = String(rec.id || '').match(/(\d{10,13})/);
+            return match ? Number(match[1]) : 0;
+        }
+
         function getFilteredRecords() {
             const activeDate = document.getElementById('history-date-filter')?.value || document.getElementById('input-date').value;
             const keyword = (document.getElementById('search-history').value || '').toLowerCase().trim();
 
             return salesRecords
-                .filter(r => r.date === activeDate)
-                .filter(r => {
+                .map((r, idx) => ({ r, idx }))
+                .filter(({ r }) => r.date === activeDate)
+                .filter(({ r }) => {
                     if (!keyword) return true;
                     const payText = (r.paymentMethod || 'Tiền mặt').toLowerCase();
                     return formatDateVN(r.date).includes(keyword) || 
@@ -1718,8 +1731,11 @@
                            (r.note && r.note.toLowerCase().includes(keyword));
                 })
                 .sort((a, b) => {
-                    return (a.createdAt || '').localeCompare(b.createdAt || '');
-                });
+                    const scoreDiff = getRecordOrderScore(b.r) - getRecordOrderScore(a.r);
+                    if (scoreDiff !== 0) return scoreDiff;
+                    return b.idx - a.idx;
+                })
+                .map(({ r }) => r);
         }
 
         // --- TAB BÁO CÁO THÁNG (BỎ TOP 5, MỞ RỘNG TOÀN CHIỀU NGANG + LỌC NGÀY CÓ BÁN HÀNG) ---
@@ -1975,6 +1991,7 @@
             emptyState.classList.add('hidden');
 
             // Nhóm dữ liệu theo từng ngày, và trong mỗi ngày tự động gộp các món trùng tên + đơn giá
+            // Vì filtered đã sắp xếp mới nhất lên trên, món nào nhập sau cùng sẽ xuất hiện đầu tiên từ trên xuống
             const daysMap = new Map();
             filtered.forEach(rec => {
                 if (!daysMap.has(rec.date)) {
@@ -2071,9 +2088,9 @@
                         ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/80">Gộp ${grp.rawRecords.length} đơn</span>`
                         : '';
 
-                    const singleTimeLabel = !isMerged ? formatTimeVN(grp.rawRecords[0].createdAt) : '';
-                    const singleTimeBadge = singleTimeLabel
-                        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 tabular-nums">${singleTimeLabel}</span>`
+                    const latestTimeLabel = formatTimeVN(grp.rawRecords[0].createdAt);
+                    const timeBadge = latestTimeLabel
+                        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 tabular-nums">${latestTimeLabel}</span>`
                         : '';
 
                     const actionButtons = isMerged
@@ -2092,7 +2109,7 @@
                         <td class="py-3 px-4 pl-6 font-medium text-slate-900">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span>${escapeHTML(grp.itemName)}</span>
-                                ${singleTimeBadge}
+                                ${timeBadge}
                                 ${mergedTag}
                             </div>
                         </td>
@@ -2114,13 +2131,14 @@
                         <tr id="${groupDomId}" class="hidden bg-slate-50/90">
                             <td colspan="6" class="py-2.5 px-6">
                                 <div class="pl-3 border-l-2 border-teal-500 space-y-1.5">
-                                    <div class="text-[11px] font-semibold text-slate-500">Chi tiết các lần nhập trong ngày ${dateVN}:</div>
+                                    <div class="text-[11px] font-semibold text-slate-500">Chi tiết các lần nhập trong ngày ${dateVN} (mới nhất trên cùng):</div>
                                     ${grp.rawRecords.map((sub, subIdx) => {
                                         const subTime = formatTimeVN(sub.createdAt);
+                                        const orderNo = grp.rawRecords.length - subIdx;
                                         return `
                                         <div class="flex items-center justify-between gap-2 py-1 px-2.5 rounded-lg bg-white border border-slate-200/80 text-[11px]">
                                             <div class="flex flex-wrap items-center gap-2">
-                                                <span class="font-semibold text-slate-500">#${subIdx + 1}</span>
+                                                <span class="font-semibold text-slate-500">#${orderNo}</span>
                                                 ${subTime ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium tabular-nums">${subTime}</span>` : ''}
                                                 <span class="font-semibold text-slate-800 tabular-nums">${formatNumber(sub.qty)} ly × ${formatNumber(sub.price)}đ = ${formatNumber(sub.total)} ₫</span>
                                                 <span class="px-1.5 py-0.2 rounded ${sub.paymentMethod === 'Chuyển khoản' ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-800'}">${sub.paymentMethod || 'Tiền mặt'}</span>
@@ -2170,7 +2188,7 @@
             
             let monthRecords = salesRecords
                 .filter(r => r.date.startsWith(selectedMonth))
-                .sort((a, b) => a.date.localeCompare(b.date));
+                .sort((a, b) => a.date.localeCompare(b.date) || (getRecordOrderScore(a) - getRecordOrderScore(b)));
 
             if (monthRecords.length === 0) {
                 showToast(`Tháng ${month}/${year} chưa có dữ liệu bán hàng để xuất!`, 'error');
